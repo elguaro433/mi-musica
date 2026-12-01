@@ -22,6 +22,16 @@
 - Informes del 11/10 de los dos móviles con la 2.5: sin fallos nuevos. La 2.6
   solo apunta `orden de iOS: ▶/pausa/parar` en la línea de tiempo.
 
+- **v2.29 (01/12) — mixes largos que se paraban solos con la pantalla apagada (informe 1/12 y días antes):**
+  con mixes de 35-113 MB (álbum «Mezclas»), de fondo llegaban `pause` sin orden de nadie a los 9-15 min
+  (t=536, 613, 763, 900) con `stalled` justo antes o 3 s después. Sospecha (SIN CONFIRMAR): de fondo iOS deja de
+  leer el blob y se acaba lo cargado. (1) `stalled` de canción apunta `canción: atasco de carga · en X · cargado hasta Y`
+  (`cargado()`); (2) pausa con atasco < 3 min, o atasco < 15 s después de la pausa → `seguirTrasAtasco()` (un `play()`
+  cada 20 s; si lo rechaza, rescate/▶ como antes); (3) `emptied` sin cambio de fuente propio (`tFuentePropia`) →
+  vuelve a `posCancion` (a las 07:47 el mix de 1 h volvió al segundo 0); `repararCancion` también conserva el punto.
+  Probado en Chrome simulando los eventos. **Mirar en el próximo informe** `cargado hasta`: si es ≈ el punto donde
+  se paró, se confirma el blob; entonces la solución de verdad sería otra (p. ej. trocear o servir el mix de otra forma).
+
 - **v2.28 (28/11) — «Alegre del mundo»:** 9 emisoras nuevas en `EMISORAS` (`ciudad:'Alegre'`, grupo
   `['Alegre','🌴','Alegre del mundo']` en `CIUDADES`): Z 92 Miami, La Mega Medellín 92.9, Top Urbano, Latina Reggaeton,
   Top Salsa Radio, Colombia Salsa Dura, Latina Bachata, FieraMix, Top Merengue Radio. Elegidas por votos en Radio Browser

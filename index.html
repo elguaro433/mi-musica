@@ -743,7 +743,7 @@ body.coche #coche-salir{display:block}
    MI MÚSICA — Familia Díaz González · Creador: Emmanuel Díaz
    Una sola página. Todo lo tuyo se guarda en este teléfono.
    ═══════════════════════════════════════════════════════════════════ */
-var APP_VERSION = '2.28';
+var APP_VERSION = '2.29';
 var ES_ANDROID = /Android/i.test(navigator.userAgent);   // tablets de los niños
 
 /* ─── Iconos propios en vez de emojis (v2.4) ─────────────────────────
@@ -1923,8 +1923,32 @@ function cablearAudio(){
   // se cayó, salta 'error' o lo pilla el guardián nº 1.
   audio.addEventListener('stalled', function(){
     if(actual && actual.tipo==='radio'){ tAtasco = Date.now(); if(!paradoPorMi) pintarEstado('Cargando…'); }
+    // v2.29 · Informe 1/12/2026 (07:43): un mix de 58 MB se paró a los 10 min con la pantalla apagada
+    // («pause» y 3 s después «stalled»), sin orden de nadie. Se apunta cuánto había cargado y,
+    // si la pausa fue de hace un momento, se prueba play() (no era otra app: se acabó lo cargado).
+    if(actual && actual.tipo==='cancion' && !paradoPorMi && !pausaMia){
+      tAtasco = Date.now();
+      linea('canción: atasco de carga · ' + cargado() + (document.hidden ? ' [en segundo plano]' : ''));
+      // (aquí no vale otraAppTieneElSonido(): esa pausa de hace un momento ya se apuntó como «de otra app»)
+      var sesOcupada = false; try{ sesOcupada = navigator.audioSession && navigator.audioSession.state === 'interrupted'; }catch(_){}
+      if(audio.paused && interrumpida && Date.now() - interrumpida < 15000 && !sesOcupada) seguirTrasAtasco();
+    }
   });
   audio.addEventListener('waiting', function(){ if(actual && actual.tipo==='radio'){ tAtasco = Date.now(); pintarEstado('Cargando…'); } });
+  audio.addEventListener('playing', function(){ if(actual && actual.tipo==='cancion') tAtasco = 0; });
+  // v2.29 · Recordar el punto de la canción: el 1/12 a las 07:47 iOS había vaciado el audio con la página
+  // dormida y, al seguir, el mix de una hora volvió al segundo 0. Si se vacía sin que la app cambie la
+  // fuente, se vuelve al punto donde iba.
+  audio.addEventListener('timeupdate', function(){
+    if(actual && actual.tipo==='cancion' && audio.currentTime > 0) posCancion = {id:actual.id, url:actual.url, t:audio.currentTime};
+  });
+  audio.addEventListener('emptied', function(){
+    if(!actual || actual.tipo!=='cancion' || Date.now() - tFuentePropia < 1500) return;
+    var pc = posCancion;
+    if(!pc || pc.id !== actual.id || pc.url !== actual.url || pc.t < 5 || (actual.dur && pc.t > actual.dur - 5)) return;
+    linea('canción: iOS vació el audio en ' + tiempo(pc.t) + '; vuelvo a ese punto');
+    audio.addEventListener('loadedmetadata', function(){ try{ audio.currentTime = pc.t; }catch(_){} }, {once:true});
+  });
   /* Informe 23/10/2026: yendo en el coche, la red falló y iOS dio el directo por TERMINADO (pause+ended)
      con la pantalla apagada. Nadie hacía nada y la radio se quedó muda 35 min. Ahora: con la app
      delante se reconecta; de fondo solo se puede probar play() (cambiar la fuente no lo deja iOS);
@@ -2158,8 +2182,12 @@ async function repararCancion(){
     try{
       var a = await leer('audios', c.hash);
       if(a && a.blob && actual && actual.id === id){
-        soltarURLs(); urlActual = URL.createObjectURL(a.blob); actual.url = urlActual;
-        audio.src = urlActual; var q = audio.play(); if(q && q.catch) q.catch(function(){});
+        // v2.29: se vuelve al punto donde iba (antes un mix largo con error volvía al segundo 0)
+        var tRep = (posCancion && posCancion.id === id) ? posCancion.t : audio.currentTime;
+        soltarURLs(); tFuentePropia = Date.now(); urlActual = URL.createObjectURL(a.blob); actual.url = urlActual;
+        audio.src = urlActual;
+        if(tRep > 5){ linea('canción: la vuelvo a cargar desde ' + tiempo(tRep)); audio.addEventListener('loadedmetadata', function(){ try{ audio.currentTime = tRep; }catch(_){} }, {once:true}); }
+        var q = audio.play(); if(q && q.catch) q.catch(function(){});
         anotar('reparado', 'canción vuelta a cargar', c.titulo); return;
       }
     }catch(_){}
@@ -2202,6 +2230,7 @@ async function tocarCancion(id, listaIds, opc){
     }
     clearTimeout(reintento); clearTimeout(vigilante);
     soltarURLs();
+    tFuentePropia = Date.now();                     // este cambio de fuente es de la app (no recolocar el punto)
     urlActual = URL.createObjectURL(a.blob);
     actual = {tipo:'cancion', id:c.id, titulo:c.titulo, sub:c.artista + ((c.album && c.album !== 'Sin álbum' && c.album !== c.titulo) ? ' · ' + c.album : ''),
               artista:c.artista, album:c.album, url:urlActual, dur:c.dur||0, hash:c.hash,
@@ -5425,6 +5454,28 @@ window.addEventListener('blur', marcarSalida);
 window.addEventListener('pagehide', marcarSalida);
 document.addEventListener('visibilitychange', function(){ if(document.hidden) marcarSalida(); });
 var tAtasco = 0, tAutoVuelta = 0, cancionAtascada = null, yaReleida = null;   // una sola relectura por canción
+var posCancion = null, tFuentePropia = 0, intentoAtasco = 0;
+/* Cuánto tenía cargado el audio por delante (para el informe): «cargado 12:40 de 1:00:56 (+0:30)». */
+function cargado(){
+  try{
+    var t = audio.currentTime, fin = 0, b = audio.buffered;
+    for(var i = 0; i < b.length; i++){ if(b.start(i) <= t + 0.5 && b.end(i) >= t - 0.5) fin = b.end(i); }
+    var d = audio.duration && isFinite(audio.duration) ? audio.duration : (actual && actual.dur) || 0;
+    return 'en ' + tiempo(t) + ' · cargado hasta ' + tiempo(fin) + (d ? ' de ' + tiempo(d) : '') + ' · rs=' + audio.readyState + ' ns=' + audio.networkState;
+  }catch(e){ return 'cargado ?'; }
+}
+/* Un solo play() por atasco (cada 20 s como mucho): si iOS no deja, se queda como una pausa normal (▶ y rescate). */
+function seguirTrasAtasco(){
+  if(!actual || !audio.paused || pausaMia || paradoPorMi || viendoVideo) return;
+  if(Date.now() - intentoAtasco < 20000) return;
+  intentoAtasco = Date.now(); tAutoVuelta = Date.now();
+  linea('canción: intento seguir tras el atasco' + (document.hidden ? ' [en segundo plano]' : ''));
+  var p = audio.play();
+  if(p && p.then) p.then(function(){ linea('canción: play() tras el atasco aceptado'); }, function(er){
+    linea('canción: play() tras el atasco rechazado ' + (er && er.name) + '; espero como una pausa normal');
+    if(document.hidden) programarRescate(0); else quedarEnPausaVisible();
+  });
+}
 document.addEventListener('visibilitychange', function(){
   if(document.hidden || !cancionAtascada || !actual || actual.id !== cancionAtascada || paradoPorMi) return;
   var id = cancionAtascada; cancionAtascada = null;
@@ -5447,6 +5498,14 @@ function trasInterrupcion(){
       linea('radio: play() tras el corte rechazado ' + (er && er.name) + '; espero como si fuera otra app');
       trasInterrupcion();
     }); return; }
+  }
+  // v2.29 · Canción (mix largo) que se atascó cargando y luego se pausó con la pantalla apagada
+  // (informe 1/12: «stalled» a las 07:38:53 y «pause» a las 07:41:02). No es otra app: se acabó lo cargado.
+  if(actual.tipo === 'cancion' && tAtasco && Date.now() - tAtasco < 180000 && !otraAppTieneElSonido()){
+    linea('canción: la pausa vino tras un atasco de carga (no es otra app) · ' + cargado());
+    interrumpida = Date.now();
+    seguirTrasAtasco();
+    return;
   }
   pausaAjena = Date.now();
   interrumpida = Date.now();

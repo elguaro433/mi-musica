@@ -17,7 +17,7 @@ ORIGEN = os.path.join(RAIZ, 'index.html')
 # Desde el 25/10/2026 la app pública vive en Proyectos\Apps Android\mi-musica (las de la familia no se tocan)
 DESTINO = os.path.join(RAIZ, '..', '..', 'Apps Android', 'mi-musica', 'web', 'index.html')
 NOMBRE = 'Mi Musiquita'         # nombre en la tienda (libre en Google Play el 25/10/2026)
-VERSION_PUBLICA = '1.0'          # la de la App Store: va por su cuenta
+VERSION_PUBLICA = '1.1'          # la de la tienda: va por su cuenta (1.1 = 02/12/2026, tras «más pruebas» de Google)
 
 s = io.open(ORIGEN, encoding='utf-8').read()          # traduce CRLF a \n
 
@@ -121,6 +121,16 @@ cambiar("""'<a class="btn" href="privacidad.html" target="_blank" rel="noopener"
         """'<a class="btn" href="privacidad.html" target="_blank" rel="noopener">ℹ️&nbsp; Política de privacidad</a>'+
     '<a class="btn" href="terminos.html" target="_blank" rel="noopener">📖&nbsp; Términos de uso</a>'+""")
 
+# 10b · Nada de la nube ni del WhatsApp de la familia (v2.17/v2.18 de la privada): los informes solo por correo
+cambiar_re(r"/\* v2\.18 · informe automático.*?document\.addEventListener\('visibilitychange', function\(\)\{ if\(document\.hidden\) subirInforme\(false\); \}\);\n",
+           "async function subirInforme(){}   // versión pública: nunca sube nada a ninguna nube\n")
+cambiar_re(r"var WSP_INFORME = '\d+';", "var WSP_INFORME = '';   // versión pública: sin WhatsApp")
+
+# 10c · Opiniones de los usuarios (lo pide Google para dar el acceso a producción)
+cambiar("""    '<button class="btn" id="a-informe">📋&nbsp; Enviar informe de errores</button>'+""",
+        """    '<a class="btn" href="mailto:__SOPORTE__?subject='+encodeURIComponent('Mi Musiquita · opinión v'+APP_VERSION)+'">💬&nbsp; Danos tu opinión</a>'+
+    '<button class="btn" id="a-informe">📋&nbsp; Enviar informe de errores</button>'+""")
+
 # Lo que queda con nombres propios son solo comentarios del código: se neutralizan también
 for viejo, nuevo in [('Emiliano y Emmanuel Alejandro', 'los niños'), ("'emiliano' | 'alejandro'", "'nino1' | 'nino2'"), ('Elibel', 'un usuario'), ('Emmanuel', 'un usuario'), ('elibel', 'perfil2'), ('emmanuel', 'perfil1'), ('Dacia', 'coche')]:
     s = s.replace(viejo, nuevo)
@@ -136,7 +146,25 @@ mej = leer('mejoras.js').replace('__APPLE_CC__', leer('paises_apple.txt').strip(
 fin = s.rfind('\n</script>\n</body>')
 if fin < 0:
     sys.exit('NO ENCAJA: final del guion principal')
-s = s[:fin] + '\n' + i18n + '\n' + mej + s[fin:]
+opinion = r"""
+/* v1.1 · Una sola vez, el 3.er día distinto que se abre la app: pedir opinión por correo. */
+(function(){
+  try{
+    if(localStorage.getItem('mm_opinion_pedida')) return;
+    var hoy = new Date().toISOString().slice(0, 10), dias = JSON.parse(localStorage.getItem('mm_dias_uso') || '[]');
+    if(dias.indexOf(hoy) < 0){ dias.push(hoy); localStorage.setItem('mm_dias_uso', JSON.stringify(dias.slice(-5))); }
+    if(dias.length < 3) return;
+    setTimeout(function(){
+      localStorage.setItem('mm_opinion_pedida', '1');
+      var en = (typeof IDIOMA !== 'undefined' && IDIOMA === 'en');
+      if(confirm(en ? 'Do you like Mi Musiquita? Tell us what you would improve (it takes 1 minute).'
+                    : '¿Te gusta Mi Musiquita? Cuéntanos qué mejorarías (es 1 minuto).'))
+        location.href = 'mailto:__SOPORTE__?subject=' + encodeURIComponent('Mi Musiquita · opinión v' + APP_VERSION);
+    }, 20000);
+  }catch(_){}
+})();
+"""
+s = s[:fin] + '\n' + i18n + '\n' + mej + opinion + s[fin:]
 
 # 11b · El nombre de la tienda en todo lo visible (los textos en inglés se traducen solos con en.json)
 s = s.replace('Mi Música', NOMBRE).replace('MI MÚSICA', NOMBRE.upper())

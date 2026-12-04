@@ -2,6 +2,7 @@ name: App iOS PÚBLICA (sin firmar)
 
 # Compila la versión PÚBLICA de Mi Música (carpeta publica/web, sin datos personales) como app de iOS en un Mac de GitHub (gratis en repos públicos) y deja el .ipa
 # SIN FIRMAR en la «release» ios-publica-latest. Se firma después con la cuenta de pago de Apple Developer (TestFlight).
+# Si una ejecución sale «cancelled» con «The job was not acquired by Runner», GitHub no tenía Macs libres: basta con relanzarla.
 on:
   workflow_dispatch:
   push:

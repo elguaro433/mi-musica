@@ -22,6 +22,11 @@
 - Informes del 11/10 de los dos móviles con la 2.5: sin fallos nuevos. La 2.6
   solo apunta `orden de iOS: ▶/pausa/parar` en la línea de tiempo.
 
+- **Repaso del 12/12/2026 (informes con la 2.29 de los 4: Emmanuel 11/12, Elibel 8/12, Alejandro 6/12, Emiliano 12/12): sin fallos nuevos.**
+  Elibel y los niños: solo cortes de red. Emmanuel: radio en el coche bien (pausas de iOS al bajarse y vuelta al abrir); los «fantasmas»
+  se arreglaron solos (`play() aceptado`). Las «pausas por otra app» llevan `stalled` 3-4 s DESPUÉS de la pausa: eso es normal
+  (un directo en pausa deja de leer), no prueba un corte de red; no tocar. Ningún mix largo sonó: `cargado hasta` (v2.29) sigue sin ver.
+
 - **v2.29 (01/12) — mixes largos que se paraban solos con la pantalla apagada (informe 1/12 y días antes):**
   con mixes de 35-113 MB (álbum «Mezclas»), de fondo llegaban `pause` sin orden de nadie a los 9-15 min
   (t=536, 613, 763, 900) con `stalled` justo antes o 3 s después. Sospecha (SIN CONFIRMAR): de fondo iOS deja de

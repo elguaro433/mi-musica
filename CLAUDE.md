@@ -22,6 +22,10 @@
 - Informes del 11/10 de los dos móviles con la 2.5: sin fallos nuevos. La 2.6
   solo apunta `orden de iOS: ▶/pausa/parar` en la línea de tiempo.
 
+- **v2.31 (13/12/2026) — copia automática en la nube.** `datosCopia()` (lo mismo que la copia manual de Ajustes,
+  sin MP3) sube cifrada a `appdata/musica-copia-<persona>` junto con el informe (como mucho cada 3 h). Sacarla:
+  `node ../../_utiles/copia_musica.js [persona]` → `Escritorio\Copias Mi Música\MiMusica-<persona>-<fecha>.json`;
+  se manda al teléfono y en la app Ajustes → «Restaurar una copia». En la pública no sube nada (el bloque se quita).
 - **v2.30 (13/12/2026) — informes CIFRADOS.** El id de `familias/e286…52ef` y la key van en el código público y
   esa ruta deja leer, listar y escribir a cualquiera (comprobado). Ahora `subirInforme()` sube el campo `cifrado`
   (`v1.<llave RSA-OAEP>.<iv>.<AES-GCM>`, función `cifrarInforme()`, llave pública `INFORME_PUB`) en vez de `texto`.

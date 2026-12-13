@@ -743,7 +743,7 @@ body.coche #coche-salir{display:block}
    MI MÚSICA — Familia Díaz González · Creador: Emmanuel Díaz
    Una sola página. Todo lo tuyo se guarda en este teléfono.
    ═══════════════════════════════════════════════════════════════════ */
-var APP_VERSION = '2.30';
+var APP_VERSION = '2.31';
 var ES_ANDROID = /Android/i.test(navigator.userAgent);   // tablets de los niños
 
 /* ─── Iconos propios en vez de emojis (v2.4) ─────────────────────────
@@ -3129,8 +3129,9 @@ async function revisarBiblioteca(){
 }
 
 /* ═════════ Guardián 7 · copia de seguridad ══════════════════════ */
-async function exportarCopia(){
-  try{
+/* v2.31: los datos de la copia (sin los MP3). Los usan la copia manual de Ajustes y la copia automática
+   cifrada que sube subirInforme() a la nube (solo el PC de casa puede abrirla). */
+async function datosCopia(){
     var cs = await todos('canciones', 'duenyo', yo);
     var ls = await todos('listas', 'duenyo', yo);
     var em = await todos('emisoras');
@@ -3146,6 +3147,11 @@ async function exportarCopia(){
       favAu: favAudius(), hist: histo(), radioN: conteoRadio(), pais: paisIni(),
       foto: fotoDe(yo), ajustes: AJ
     };
+    return datos;
+}
+async function exportarCopia(){
+  try{
+    var datos = await datosCopia();
     var nombre = 'MiMusica-' + yo + '-' + new Date().toISOString().slice(0,10) + '.json';
     var b = new Blob([JSON.stringify(datos, null, 1)], {type:'application/json'});
     COPIA_LISTA = {blob:b, nombre:nombre};
@@ -7104,6 +7110,19 @@ async function subirInforme(forzar){
         version:{stringValue:APP_VERSION}, fecha:{timestampValue:new Date().toISOString()}}})
     });
     if(!r2.ok) anotar('canciones nube', 'HTTP ' + r2.status);
+    // v2.31: copia automática de favoritos, listas, emisoras y ajustes (sin MP3), cifrada
+    var cp = await datosCopia();
+    var js = JSON.stringify(cp);
+    if(js.length > 600000){ cp.foto = ''; js = JSON.stringify(cp); }   // la foto grande no cabe: va sin ella
+    if(js.length <= 600000){
+      var r3 = await fetch(INFORME_NUBE + 'musica-copia-' + yo + '?key=' + INFORME_KEY, {
+        method:'PATCH', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({fields:{cifrado:{stringValue:await cifrarInforme(js)}, persona:{stringValue:yo},
+          version:{stringValue:APP_VERSION}, fecha:{timestampValue:new Date().toISOString()}}})
+      });
+      if(!r3.ok) anotar('copia nube', 'HTTP ' + r3.status);
+      else try{ localStorage.setItem('mm_copia_nube_' + yo, String(Date.now())); }catch(_){}
+    } else anotar('copia nube', 'demasiado grande: ' + js.length);
   }catch(err){ anotar('informe nube', err && err.message); }
 }
 setTimeout(function(){ subirInforme(false); }, 5000);

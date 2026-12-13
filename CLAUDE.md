@@ -22,6 +22,13 @@
 - Informes del 11/10 de los dos móviles con la 2.5: sin fallos nuevos. La 2.6
   solo apunta `orden de iOS: ▶/pausa/parar` en la línea de tiempo.
 
+- **v2.30 (13/12/2026) — informes CIFRADOS.** El id de `familias/e286…52ef` y la key van en el código público y
+  esa ruta deja leer, listar y escribir a cualquiera (comprobado). Ahora `subirInforme()` sube el campo `cifrado`
+  (`v1.<llave RSA-OAEP>.<iv>.<AES-GCM>`, función `cifrarInforme()`, llave pública `INFORME_PUB`) en vez de `texto`.
+  La privada SOLO en el PC: `Familia/.informes_clave_privada.pem` (fuera de git; si se pierde, ya no se leen los
+  informes nuevos: crear otra con node y cambiar `INFORME_PUB`). Leer: `node ../../_utiles/informes_nube.js
+  musica-informe-<persona>` (también usan eso `leer_informes_musica.sh` y `resumen_informes_musica.py`).
+  La pública (Mi Musiquita) no cambia: `crear_publica.py` quita todo ese bloque. Aventura Espacial sigue sin cifrar.
 - **Repaso del 12/12/2026 (informes con la 2.29 de los 4: Emmanuel 11/12, Elibel 8/12, Alejandro 6/12, Emiliano 12/12): sin fallos nuevos.**
   Elibel y los niños: solo cortes de red. Emmanuel: radio en el coche bien (pausas de iOS al bajarse y vuelta al abrir); los «fantasmas»
   se arreglaron solos (`play() aceptado`). Las «pausas por otra app» llevan `stalled` 3-4 s DESPUÉS de la pausa: eso es normal

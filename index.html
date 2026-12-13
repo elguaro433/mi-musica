@@ -743,7 +743,7 @@ body.coche #coche-salir{display:block}
    MI MÚSICA — Familia Díaz González · Creador: Emmanuel Díaz
    Una sola página. Todo lo tuyo se guarda en este teléfono.
    ═══════════════════════════════════════════════════════════════════ */
-var APP_VERSION = '2.29';
+var APP_VERSION = '2.30';
 var ES_ANDROID = /Android/i.test(navigator.userAgent);   // tablets de los niños
 
 /* ─── Iconos propios en vez de emojis (v2.4) ─────────────────────────
@@ -7058,16 +7058,29 @@ arrancar();
    Claude lo lea sin que nadie pulse nada. Como mucho cada 3 h, al abrir la app y al salir de ella. */
 var INFORME_NUBE = 'https://firestore.googleapis.com/v1/projects/familia-diaz-gonzalez/databases/(default)/documents/familias/e286dfd771d061a73ea5fea178f57585acc9653ff165f17bec2a7f7f488352ef/appdata/';
 var INFORME_KEY = 'AIzaSyCi0cdF5VqJjcsHibnLg6kvPGVN-f2b_DY';
+// v2.30: el informe y la lista de canciones van CIFRADOS (RSA-OAEP + AES-GCM). La llave para
+// leerlos solo está en el PC de casa; aquí solo va la pública, que no sirve para leer nada.
+var INFORME_PUB = 'MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAo9EgddBEbsqiTqJebbcllaX3GUAXt2+qi6BsI7DFnPn/C2SWNKT2eLR8nm4RnCen5VLFC2NETuuoo8/JZ5htlkyXStUYZb+r6oN2/mjlSPYBL+C7IZZBIKPZIVCbi5l/0g7wl9fBhDSNfOgk8w5Q8I2jc4Nlh2cr6yR8ob5ofNMoYeODfLm/zxszFHh1as1NzYz6FFB+X9qTe1vEoY2jb21ydZ6gT9F9x5O9PeHilrUcfacccVKnwMtGIyC+YpHgaGoPFJpoUdjk0SsyKWFCaJ/KM+2rlXtZNe/X8a20IlxXcdmbSewecJbu/aLZd6JKtpyTBNBnUw0Ih3Vn/NjnkwNatCn4s9gYk6y7Cz/9Qo0y5JQ5EqcBu6IHhLKLCNmIrfK6F7nIvpZ6xRPIHvSsYOhMej7/MV7EDFnh3y33FhLLrFRZof7NVtSoDvdo6D+iliXGBqvEjXGo46qkdBVSRidBKUt9jE7TpoSwUpu/w87IIAPL3TZTDv9QnOpSXH/FAgMBAAE=';
+function b64(buf){ var s = '', b = new Uint8Array(buf); for(var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
+async function cifrarInforme(texto){
+  var pub = Uint8Array.from(atob(INFORME_PUB), function(ch){ return ch.charCodeAt(0); });
+  var rsa = await crypto.subtle.importKey('spki', pub, {name:'RSA-OAEP', hash:'SHA-256'}, false, ['encrypt']);
+  var aes = await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt']);
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  var datos = await crypto.subtle.encrypt({name:'AES-GCM', iv:iv}, aes, new TextEncoder().encode(texto));
+  var llave = await crypto.subtle.encrypt({name:'RSA-OAEP'}, rsa, await crypto.subtle.exportKey('raw', aes));
+  return 'v1.' + b64(llave) + '.' + b64(iv) + '.' + b64(datos);
+}
 async function subirInforme(forzar){
   try{
-    if(!yo || !navigator.onLine) return;
+    if(!yo || !navigator.onLine || !window.crypto || !crypto.subtle) return;
     var ult = 0; try{ ult = +(localStorage.getItem('mm_informe_nube_' + APP_VERSION) || 0); }catch(_){}
     if(!forzar && Date.now() - ult < 3 * 36e5) return;
     try{ localStorage.setItem('mm_informe_nube_' + APP_VERSION, String(Date.now())); }catch(_){}
     var t = await textoInforme();
     var r = await fetch(INFORME_NUBE + 'musica-informe-' + yo + '?key=' + INFORME_KEY, {
       method:'PATCH', keepalive: t.length < 60000, headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({fields:{texto:{stringValue:t}, persona:{stringValue:yo},
+      body: JSON.stringify({fields:{cifrado:{stringValue:await cifrarInforme(t)}, persona:{stringValue:yo},
         version:{stringValue:APP_VERSION}, fecha:{timestampValue:new Date().toISOString()}}})
     });
     if(!r.ok) anotar('informe nube', 'HTTP ' + r.status);
@@ -7087,7 +7100,7 @@ async function subirInforme(forzar){
       'título | cantante | álbum | género | año | duración | tamaño | veces | fav | añadida | avisos\n' + L.join('\n');
     var r2 = await fetch(INFORME_NUBE + 'musica-canciones-' + yo + '?key=' + INFORME_KEY, {
       method:'PATCH', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({fields:{texto:{stringValue:tl}, persona:{stringValue:yo}, total:{integerValue:String(L.length)},
+      body: JSON.stringify({fields:{cifrado:{stringValue:await cifrarInforme(tl)}, persona:{stringValue:yo}, total:{integerValue:String(L.length)},
         version:{stringValue:APP_VERSION}, fecha:{timestampValue:new Date().toISOString()}}})
     });
     if(!r2.ok) anotar('canciones nube', 'HTTP ' + r2.status);

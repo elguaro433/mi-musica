@@ -22,6 +22,7 @@
 - Informes del 11/10 de los dos móviles con la 2.5: sin fallos nuevos. La 2.6
   solo apunta `orden de iOS: ▶/pausa/parar` en la línea de tiempo.
 
+- **v2.39 (20/12/2026)** — no encontraba el enlace: botón «Compartir el enlace de la app» en Ajustes → Amigos y en la lista, y compartir en cada amigo.
 - **v2.38 (20/12/2026) — «Amigos»: membresías de Mi Musiquita Plus.** Solo en el perfil de Emmanuel (Ajustes → Amigos, `hayAmigos()`): crea
   códigos, da días (7, 15, 1 mes, 1 año, sin fin o los que escriba), alarga, activa/desactiva, marca prueba o miembro, ve en qué teléfonos se usa
   y lo borra. **Él cobra por su cuenta**; la app no lleva pagos.

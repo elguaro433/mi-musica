@@ -950,7 +950,7 @@ html.nino .tile.vid .art{width:260px;height:146px}
    MI MÚSICA — Familia Díaz González · Creador: Emmanuel Díaz
    Una sola página. Todo lo tuyo se guarda en este teléfono.
    ═══════════════════════════════════════════════════════════════════ */
-var APP_VERSION = '2.38';
+var APP_VERSION = '2.39';
 var ES_ANDROID = /Android/i.test(navigator.userAgent);   // tablets de los niños
 
 /* ─── Iconos propios en vez de emojis (v2.4) ─────────────────────────
@@ -8016,10 +8016,12 @@ function pintarAmigos(){
     var pa = !a.on || amiFuera(a), pb = !b.on || amiFuera(b);
     return (pa - pb) || ((a.hasta || 9e15) - (b.hasta || 9e15)) || a.n.localeCompare(b.n); });
   C.innerHTML = '<button class="btn solido" id="ami-nuevo">➕&nbsp; Añadir amigo</button>' +
+    '<button class="btn" id="ami-enlace">📤&nbsp; Compartir el enlace de la app</button>' +
     (L.length ? '<div class="ami-n"><span><b>' + n.ok + '</b>' + (n.ok === 1 ? 'miembro' : 'miembros') + '</span><span><b>' + n.pru + '</b>en prueba</span><span><b>' + n.fin + '</b>' + (n.fin === 1 ? 'parado' : 'parados') + '</span></div>' +
       L.map(function(a){ var e = amiEstado(a);
         return '<div class="row ami" data-ami="' + a.id + '"><span class="art" style="background:' + tono(a.n + a.id) + '">' + esc(a.n.charAt(0).toUpperCase()) + '</span>' +
           '<span class="r-x"><span class="r-t">' + esc(a.n) + '</span><span class="r-s ami-' + e[0] + '">' + e[1] + (a.p ? ' · sin subir' : '') + '</span></span>' +
+          '<button type="button" class="r-a ami-m" data-ami-manda="' + a.id + '" aria-label="Mandar el enlace a ' + esc(a.n) + '">📤</button>' +
           '<span class="sw' + (a.on ? ' on' : '') + '" data-ami-sw="' + a.id + '" role="switch" aria-checked="' + !!a.on + '" aria-label="Acceso de ' + esc(a.n) + '"></span></div>'; }).join('')
       : '<div class="vacio"><span class="em">👥</span>Todavía no hay nadie.<br>Añade a un amigo y mándale su enlace.</div>');
 }
@@ -8031,6 +8033,7 @@ async function abrirAmigos(){
     AMI.mal = err.message === 'sin avisos' ? 'Primero activa los avisos en Ajustes. Con eso tu móvil recibe su llave.' : navigator.onLine ? 'Este móvil todavía no tiene la llave para dar códigos.' : 'La primera vez hace falta internet.';
     pintarAmigos(); return;
   }
+  if(AMI.nuevo){ AMI.nuevo = false; hojaAmiNuevo(); }
   try{ await amiSync(); pintarAmigos(); await amiAparatos(); if(AMI.abierto && $('hoja').classList.contains('on') && $('ami-manda')) hojaAmigo(AMI.abierto); }
   catch(err2){ anotar('amigos', err2.message); if(navigator.onLine) toast('No pude mirar la nube ahora. Ves lo guardado en tu móvil.', null, 4000); }
 }
@@ -8058,6 +8061,17 @@ function amiMensaje(a){
     '3. Ábrela desde su icono. Si te pide el código, es:\n' + amiBonito(a.c) +
     (a.hasta ? '\n\n' + (a.t === 'prueba' ? 'Es una prueba gratis' : 'Tu membresía vale') + ' hasta el ' + new Date(a.hasta).toLocaleDateString('es', {day:'numeric', month:'long'}) + '.' : '');
 }
+async function amiCompartir(m, copiado){                     // pegado al toque: iOS solo abre «Compartir» así
+  if(navigator.share){
+    try{ await navigator.share({text:m}); return; }
+    catch(err){ if(err && err.name === 'AbortError') return; anotar('amigos', 'compartir: ' + err.message); }
+  }
+  try{ await navigator.clipboard.writeText(m); toast(copiado || 'Copiado. Pégalo en WhatsApp.', 'bueno', 3500); }
+  catch(_){ toast('No se pudo compartir ni copiar.', 'malo', 3500); }
+}
+function amiMensajeApp(){
+  return 'Mi Musiquita Plus 🎵: tu música sin internet y la radio de todo el mundo, en iPhone y Android.\n\n' + AMI_WEB + '\n\nPara entrar hace falta un código. Pídemelo y te lo doy.';
+}
 function hojaAmigo(id){
   var a = amiDe(id); if(!a) return; AMI.abierto = id;
   var e = amiEstado(a), n = (AMI.ap[id] || []).length;
@@ -8068,6 +8082,7 @@ function hojaAmigo(id){
     '<label class="fi-c" style="margin-top:12px">O elige el último día<input id="ami-fecha" type="date" value="' + (a.hasta ? new Date(a.hasta - new Date(a.hasta).getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : '') + '"></label>' +
     '<div class="kv"><span>Puede entrar</span><span class="sw' + (a.on ? ' on' : '') + '" data-ami-sw="' + id + '" role="switch" aria-checked="' + !!a.on + '"></span></div>' +
     '<div class="kv"><span>Ya es miembro<br><span class="pista">Apagado: es una prueba.</span></span><span class="sw' + (a.t === 'miembro' ? ' on' : '') + '" id="ami-tipo" role="switch" aria-checked="' + (a.t === 'miembro') + '"></span></div>' +
+    '<div class="kv"><span>Su enlace<br><span class="pista">Entra sin escribir el código.</span></span><button type="button" class="tab" id="ami-copia-e">Copiar</button></div>' +
     '<div class="kv"><span>Código<br><span class="pista" style="letter-spacing:.06em">' + amiBonito(a.c) + '</span></span><button type="button" class="tab" id="ami-copia">Copiar</button></div>' +
     '<div class="kv"><span>Dónde lo usa<br><span class="pista">' + esc(amiUso(a)) + '</span></span>' + (n ? '<button type="button" class="tab" id="ami-quita">Quitar</button>' : '') + '</div>' +
     '<button class="btn" id="ami-borra" style="color:#ff9bb0">🗑&nbsp; Borrar a ' + esc(a.n) + '</button>');
@@ -8078,7 +8093,7 @@ function hojaAmigo(id){
   st.textContent = '.ami-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 10px}.ami-n span{background:var(--s1);border-radius:18px;padding:12px 6px;text-align:center;font-size:calc(12.5px*var(--esc));color:var(--muted)}' +
     '.ami-n b{display:block;font:700 calc(23px*var(--esc))/1.15 var(--font-d);color:var(--ink)}.row.ami .art{display:flex;align-items:center;justify-content:center;border-radius:50%;font:700 calc(19px*var(--esc)) var(--font-d);color:#fff}' +
     '.r-s.ami-ok,.sub.ami-ok{color:#5fe0a8}.r-s.ami-pru,.sub.ami-pru{color:var(--purple)}.r-s.ami-ojo,.sub.ami-ojo{color:#ffc46b}.r-s.ami-fin,.sub.ami-fin{color:#ff9bb0}' +
-    '.ami-ch{display:flex;flex-wrap:wrap;gap:8px}.ami-ch .tab{margin:0}';
+    '.ami-m{border:0;background:none;color:var(--muted);padding:10px 8px;margin-right:4px;cursor:pointer}.ami-ch{display:flex;flex-wrap:wrap;gap:8px}.ami-ch .tab{margin:0}';
   document.head.appendChild(st);
   var v = document.createElement('div'); v.className = 'view'; v.id = 'v-amigos';
   v.innerHTML = '<div class="vhead"><div><h2>Amigos</h2></div><div class="gear" data-ir="ajustes">✕</div></div><div id="ami-cuerpo"></div>';
@@ -8086,8 +8101,10 @@ function hojaAmigo(id){
   setTimeout(function(){ amiLeer(); if(AMI.l.some(function(a){ return a.p; }) && navigator.onLine) amiSync().catch(function(){}); }, 12000);
   document.addEventListener('click', async function(ev){
     var t = ev.target, el, a = amiDe(AMI.abierto); if(!t.closest) return;
-    if(t.closest('#ami-abre')) abrirAmigos();
+    if(t.closest('#ami-abre')){ amiLeer(); AMI.nuevo = !amiVivos().length; abrirAmigos(); }      // sin amigos todavía: directo a crear el primero
     else if(t.closest('#ami-otra')) abrirAmigos();
+    else if(t.closest('#ami-enlace')) amiCompartir(amiMensajeApp());
+    else if((el = t.closest('[data-ami-manda]'))){ ev.stopPropagation(); var qm = amiDe(el.dataset.amiManda); if(qm) amiCompartir(amiMensaje(qm)); }
     else if(t.closest('#ami-nuevo')) hojaAmiNuevo();
     else if(t.closest('#ami-crea')) crearAmigo();
     else if((el = t.closest('[data-ami-d]'))){ AMI.dias = +el.dataset.amiD; $('ami-otro').value = ''; document.querySelectorAll('[data-ami-d]').forEach(function(x){ x.classList.toggle('on', x === el); }); }
@@ -8105,10 +8122,9 @@ function hojaAmigo(id){
     }
     else if(t.closest('#ami-tipo')){ a.t = a.t === 'miembro' ? 'prueba' : 'miembro'; amiCambio(a, ''); }
     else if(t.closest('#ami-manda')){
-      var m = amiMensaje(a);
-      if(navigator.share) navigator.share({text:m}).catch(function(){});
-      else { try{ await navigator.clipboard.writeText(m); toast('Mensaje copiado. Pégalo en WhatsApp.', 'bueno', 3500); }catch(_){ toast('No se pudo copiar.', 'malo', 3000); } }
+      amiCompartir(amiMensaje(a));
     }
+    else if(t.closest('#ami-copia-e')){ try{ await navigator.clipboard.writeText(AMI_WEB + '?c=' + a.c); toast('Enlace copiado.', 'bueno', 2000); }catch(_){ toast('No se pudo copiar.', 'malo', 2500); } }
     else if(t.closest('#ami-copia')){ try{ await navigator.clipboard.writeText(amiBonito(a.c)); toast('Código copiado.', 'bueno', 2000); }catch(_){ toast('No se pudo copiar.', 'malo', 2500); } }
     else if(t.closest('#ami-quita')){
       if(!confirm('¿Quitar los teléfonos de ' + a.n + '? Los que use volverán a apuntarse solos al abrir la app.')) return;
@@ -8130,7 +8146,8 @@ function tarjetaAmigos(){
   if(!hayAmigos()) return '';
   amiLeer(); var n = amiVivos().length;
   return '<div class="card" id="ami-tarjeta"><h3>👥 Amigos</h3><div class="kv"><span class="pista">Da códigos para Mi Musiquita Plus, con días de prueba o membresía.</span></div>' +
-    '<button class="btn solido" id="ami-abre">' + (n ? 'Ver mis amigos (' + n + ')' : 'Abrir') + '</button></div>';
+    '<button class="btn solido" id="ami-abre">' + (n ? 'Ver mis amigos (' + n + ')' : '➕&nbsp; Dar un código a un amigo') + '</button>' +
+    '<button class="btn" id="ami-enlace">📤&nbsp; Compartir el enlace de la app</button></div>';
 }
 /* fin pestaña «Descargar» */
 

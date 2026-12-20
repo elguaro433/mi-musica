@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condiciones · Terms — Mi Musiquita Plus</title>
+<style>
+  body{font:16px/1.55 -apple-system,system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px 16px;color:#1b1630;background:#fff}
+  h1{font-size:26px} h2{font-size:19px;margin-top:28px}
+  nav{display:flex;gap:8px;margin-bottom:8px} nav a{padding:6px 12px;border-radius:999px;border:1px solid #c9c2e0;color:inherit;text-decoration:none;font-size:14px}
+  nav a.on{background:#a970ff;border-color:#a970ff;color:#fff}
+  [lang]:not(html).oculto{display:none}
+  @media (prefers-color-scheme:dark){body{background:#0b0913;color:#ece8f7} nav a{border-color:#3a3155}}
+</style>
+</head>
+<body>
+<nav><a href="#es" data-l="es">Español</a><a href="#en" data-l="en">English</a></nav>
+
+<section lang="es">
+<h1>Condiciones de Mi Musiquita Plus</h1>
+<p>Última actualización: <b>20 de diciembre de 2026</b></p>
+<h2>1. Qué es</h2>
+<p>Mi Musiquita Plus es una app web para escuchar la música que tú añades a tu teléfono y la radio por internet. La hace Emmanuel Díaz, en Andorra. Se entra con un código personal.</p>
+<h2>2. Prueba y membresía</h2>
+<p>Emmanuel te da un código con unos días de prueba o una membresía hasta una fecha. La fecha sale siempre en Ajustes. Cuando llega, la app deja de abrirse hasta que se amplíe el plazo.</p>
+<p>El precio y la forma de pago los acuerdas directamente con Emmanuel antes de pagar. La app no cobra nada por sí misma: <b>no hay pagos dentro de la app ni renovaciones automáticas</b>.</p>
+<p>Lo que se paga es el uso de la app. Las emisoras de radio son gratuitas y no se venden.</p>
+<h2>3. Tu código</h2>
+<p>Es personal y vale para 2 aparatos a la vez. Si se comparte o se usa mal, se puede desactivar.</p>
+<h2>4. Tu música</h2>
+<p>Los archivos que añades son tuyos y se quedan en tu teléfono, también cuando termina el plazo. Tú eres responsable de tener derecho a usarlos. La app no descarga ni convierte música de otros servicios. Guarda siempre tus archivos originales en otro sitio.</p>
+<h2>5. Radio</h2>
+<p>Las emisoras, sus nombres y sus logos son de sus dueños. Pueden cambiar, dejar de funcionar o no estar disponibles en tu país.</p>
+<h2>6. Fallos</h2>
+<p>Si algo no funciona, escribe a <a href="mailto:emmanueldiazapps@gmail.com">emmanueldiazapps@gmail.com</a>. No podemos asegurar que la app esté siempre disponible ni libre de fallos. Nada de esto limita los derechos que te da la ley de consumo de tu país.</p>
+<h2>7. Cambios y ley aplicable</h2>
+<p>Si estas condiciones cambian, se publicarán aquí con su fecha. Se rigen por la ley del Principado de Andorra, sin perjuicio de las normas de protección al consumidor de tu país.</p>
+</section>
+
+<section lang="en">
+<h1>Mi Musiquita Plus Terms</h1>
+<p>Last updated: <b>December 20, 2026</b></p>
+<h2>1. What it is</h2>
+<p>Mi Musiquita Plus is a web app to listen to the music you add to your phone and to internet radio. It is made by Emmanuel Díaz, in Andorra. You get in with a personal code.</p>
+<h2>2. Trial and membership</h2>
+<p>Emmanuel gives you a code with some trial days or a membership until a date. The date is always shown in Settings. When it arrives, the app stops opening until the period is extended.</p>
+<p>You agree the price and how to pay directly with Emmanuel before paying. The app itself does not charge anything: <b>there are no in-app payments and no automatic renewals</b>.</p>
+<p>You pay for using the app. Radio stations are free and are not sold.</p>
+<h2>3. Your code</h2>
+<p>It is personal and works on 2 devices at a time. If it is shared or misused, it can be turned off.</p>
+<h2>4. Your music</h2>
+<p>The files you add are yours and stay on your phone, also after the period ends. You are responsible for having the right to use them. The app does not download or convert music from other services. Always keep your original files somewhere else.</p>
+<h2>5. Radio</h2>
+<p>Stations, their names and logos belong to their owners. They may change, stop working or be unavailable in your country.</p>
+<h2>6. Problems</h2>
+<p>If something does not work, write to <a href="mailto:emmanueldiazapps@gmail.com">emmanueldiazapps@gmail.com</a>. We cannot guarantee that the app is always available or free of errors. Nothing here limits your rights under the consumer law of your country.</p>
+<h2>7. Changes and governing law</h2>
+<p>If these terms change, they will be published here with their date. They are governed by the law of the Principality of Andorra, without prejudice to the consumer protection rules of your country.</p>
+</section>
+
+<script>
+(function(){
+  var l = (location.hash || '').slice(1) || ((navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en');
+  function poner(x){
+    document.documentElement.lang = x;
+    document.querySelectorAll('section[lang]').forEach(function(s){ s.classList.toggle('oculto', s.lang !== x); });
+    document.querySelectorAll('nav a').forEach(function(a){ a.classList.toggle('on', a.dataset.l === x); });
+  }
+  document.querySelectorAll('nav a').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); poner(a.dataset.l); }; });
+  poner(l === 'en' ? 'en' : 'es');
+})();
+</script>
+</body>
+</html>

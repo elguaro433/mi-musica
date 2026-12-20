@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidad · Privacy — Mi Musiquita Plus</title>
+<style>
+  body{font:16px/1.55 -apple-system,system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px 16px;color:#1b1630;background:#fff}
+  h1{font-size:26px} h2{font-size:19px;margin-top:28px}
+  nav{display:flex;gap:8px;margin-bottom:8px} nav a{padding:6px 12px;border-radius:999px;border:1px solid #c9c2e0;color:inherit;text-decoration:none;font-size:14px}
+  nav a.on{background:#a970ff;border-color:#a970ff;color:#fff}
+  [lang]:not(html).oculto{display:none}
+  @media (prefers-color-scheme:dark){body{background:#0b0913;color:#ece8f7} nav a{border-color:#3a3155}}
+</style>
+</head>
+<body>
+<nav><a href="#es" data-l="es">Español</a><a href="#en" data-l="en">English</a></nav>
+
+<section lang="es">
+<h1>Privacidad de Mi Musiquita Plus</h1>
+<p>Última actualización: <b>20 de diciembre de 2026</b></p>
+<h2>Resumen</h2>
+<p>Tu música, tus favoritas, tus listas y tu historial se guardan <b>solo en tu teléfono</b>. Emmanuel no puede ver qué escuchas. No hay publicidad ni analíticas.</p>
+<h2>Qué se guarda en internet</h2>
+<p>Para saber si tu código está activo, en una base de datos de Google (Firebase) se guarda:</p>
+<ul><li>El nombre que Emmanuel puso a tu código.</li><li>Si es prueba o membresía, y sus fechas.</li><li>Los aparatos donde lo usas: el tipo (iPhone, Android…), la versión de la app y el último día de uso.</li></ul>
+<p>Solo lo ve Emmanuel, y lo usa para darte acceso. No se vende ni se comparte.</p>
+<h2>Con qué servicios habla la app</h2>
+<p>Reciben, como cualquier web, tu dirección IP y lo que se les pide:</p>
+<ul><li><b>Google Firebase</b>: comprobar tu código.</li><li><b>GitHub Pages</b>: de ahí se carga la app.</li><li><b>Radio Browser</b> y las <b>emisoras</b> que escuchas.</li><li><b>Apple (iTunes Search API)</b>: el género de una canción si tu archivo no lo trae (recibe el título y el cantante).</li><li><b>Google</b> (iconos de webs) e <b>images.weserv.nl</b>: el logo de algunas emisoras.</li></ul>
+<h2>Informe de errores</h2>
+<p>Solo se envía si tú lo compartes desde Ajustes.</p>
+<h2>Tus derechos</h2>
+<p>Puedes pedir ver, corregir o borrar lo que hay guardado con tu código: <a href="mailto:emmanueldiazapps@gmail.com">emmanueldiazapps@gmail.com</a>. Al borrarlo, el código deja de funcionar. Lo que hay en tu teléfono lo borras tú desde Ajustes o quitando la app.</p>
+<p>Responsable: <b>Emmanuel Díaz</b>, Andorra.</p>
+</section>
+
+<section lang="en">
+<h1>Mi Musiquita Plus Privacy</h1>
+<p>Last updated: <b>December 20, 2026</b></p>
+<h2>Summary</h2>
+<p>Your music, favorites, playlists and history are stored <b>only on your phone</b>. Emmanuel cannot see what you listen to. There are no ads or analytics.</p>
+<h2>What is stored online</h2>
+<p>To know whether your code is active, a Google database (Firebase) stores:</p>
+<ul><li>The name Emmanuel gave to your code.</li><li>Whether it is a trial or a membership, and its dates.</li><li>The devices where you use it: type (iPhone, Android…), app version and last day of use.</li></ul>
+<p>Only Emmanuel sees it, and he uses it to give you access. It is not sold or shared.</p>
+<h2>Services the app talks to</h2>
+<p>Like any website, they receive your IP address and what is requested:</p>
+<ul><li><b>Google Firebase</b>: checking your code.</li><li><b>GitHub Pages</b>: the app is loaded from there.</li><li><b>Radio Browser</b> and the <b>stations</b> you listen to.</li><li><b>Apple (iTunes Search API)</b>: the genre of a song if your file does not include it (receives title and artist).</li><li><b>Google</b> (website icons) and <b>images.weserv.nl</b>: the logo of some stations.</li></ul>
+<h2>Error report</h2>
+<p>It is only sent if you share it from Settings.</p>
+<h2>Your rights</h2>
+<p>You can ask to see, correct or delete what is stored with your code: <a href="mailto:emmanueldiazapps@gmail.com">emmanueldiazapps@gmail.com</a>. Once deleted, the code stops working. What is on your phone you delete yourself from Settings or by removing the app.</p>
+<p>Controller: <b>Emmanuel Díaz</b>, Andorra.</p>
+</section>
+
+<script>
+(function(){
+  var l = (location.hash || '').slice(1) || ((navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en');
+  function poner(x){
+    document.documentElement.lang = x;
+    document.querySelectorAll('section[lang]').forEach(function(s){ s.classList.toggle('oculto', s.lang !== x); });
+    document.querySelectorAll('nav a').forEach(function(a){ a.classList.toggle('on', a.dataset.l === x); });
+  }
+  document.querySelectorAll('nav a').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); poner(a.dataset.l); }; });
+  poner(l === 'en' ? 'en' : 'es');
+})();
+</script>
+</body>
+</html>

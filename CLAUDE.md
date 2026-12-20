@@ -22,6 +22,17 @@
 - Informes del 11/10 de los dos móviles con la 2.5: sin fallos nuevos. La 2.6
   solo apunta `orden de iOS: ▶/pausa/parar` en la línea de tiempo.
 
+- **v2.38 (20/12/2026) — «Amigos»: membresías de Mi Musiquita Plus.** Solo en el perfil de Emmanuel (Ajustes → Amigos, `hayAmigos()`): crea
+  códigos, da días (7, 15, 1 mes, 1 año, sin fin o los que escriba), alarga, activa/desactiva, marca prueba o miembro, ve en qué teléfonos se usa
+  y lo borra. **Él cobra por su cuenta**; la app no lleva pagos.
+  - **Mi Musiquita Plus** = https://elguaro433.github.io/musiquita-plus/ (carpeta `musiquita-plus` del repo `elguaro433.github.io`). Se genera con
+    `publica/crear_publica.py` y después `publica/crear_plus.py <carpeta>`; lo suyo está en `publica/plus/`. No tocar «Mi Musiquita» (Google Play, gratis).
+  - Al ser de pago NO lleva YouTube, Deezer, avances ni carátulas de Apple, ni letras: sus normas no dejan cobrar. Tampoco «Descargar».
+  - Licencia = JSON firmado (ECDSA P-256) en `familias/<PBKDF2 del código>/appdata/licencia`; los aparatos, en `…/aparatos` (2 por código). La app de
+    los amigos comprueba la firma con `publica/plus/llave_publica.txt`, al abrir y cada 10 min; sin internet vale 7 días.
+  - La llave privada está SOLO en el PC (`MiCasa\.miembros_llave.json`, fuera de git) y en su iPhone (`mm_miembros_llave`), adonde llega cifrada por
+    `appdata/musica-miembros-llave.<id del móvil>` con la clave `k` de ese móvil. Móvil nuevo o datos borrados: hay que volver a ponérsela desde el PC.
+  - Límite: es una app web; alguien que sepa programar podría saltarse el bloqueo en su propio teléfono. No puede fabricar códigos ni tocar los de otros.
 - **v2.37 (20/12/2026) — lo mismo en las apps de los niños** (lo pidió él: «haz todo esto en la app de Emiliano y en la de Emmanuel»,
   que es `alejandro`). `hayWeb()` ya es para los cuatro; la versión pública sigue sin este bloque. Diferencias con `esNino()`:
   (1) «Descargar»: primero la lista de sus vídeos con ❤️ (`pintarElige`, clase `.elige`); al tocar uno se copia y sale la casilla.

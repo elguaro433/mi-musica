@@ -413,6 +413,23 @@ a.btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box
 #barra button.on .i svg{stroke-width:2.4}
 #barra button.on{color:var(--purple)}
 
+/* ---------- pestaña «Descargar» (v2.32) ---------- */
+.copiar-yt{background:none;border:0;font-family:inherit;cursor:pointer}
+.copiar-yt:active{color:var(--purple)}
+#v-web.on{display:flex;flex-direction:column}
+#v-web{padding-bottom:calc(var(--barra) + 12px)}
+#app:has(#mini.on) #v-web{padding-bottom:calc(var(--barra) + 84px)}   /* sitio para el reproductor solo si está */
+#v-web .vhead{margin-bottom:4px}
+.web-nota{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:calc(12.5px * var(--esc));color:var(--muted)}
+.web-nota span{flex:1}
+.web-nota a{flex:0 0 auto;color:var(--purple);font-weight:600;text-decoration:none;padding:10px 0}
+#web-caja{position:relative;flex:1;min-height:320px;border-radius:14px;overflow:hidden;background:rgba(18,14,30,.6)}
+#web-marco{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#web-aviso{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:20px;text-align:center;color:var(--muted);font-size:calc(14px * var(--esc))}
+#web-aviso .btn{width:auto;padding-left:22px;padding-right:22px}
+#web-anadir{margin:10px 0 0;flex:0 0 auto}
+
 /* ---------- los niños en su tablet (v2.14) ----------
    Emiliano y Emmanuel Alejandro usan tablets Lenovo de 10" (unos 1000x560 en horizontal):
    portadas y botones grandes para dedos pequeños. En los iPhone no cambia nada. */
@@ -743,7 +760,7 @@ body.coche #coche-salir{display:block}
    MI MÚSICA — Familia Díaz González · Creador: Emmanuel Díaz
    Una sola página. Todo lo tuyo se guarda en este teléfono.
    ═══════════════════════════════════════════════════════════════════ */
-var APP_VERSION = '2.31';
+var APP_VERSION = '2.32';
 var ES_ANDROID = /Android/i.test(navigator.userAgent);   // tablets de los niños
 
 /* ─── Iconos propios en vez de emojis (v2.4) ─────────────────────────
@@ -4267,12 +4284,32 @@ function esFavVideo(vid){
   for(var i=0;i<VIDEOS.length;i++) if(VIDEOS[i].vid === vid) return true;
   return false;
 }
+/* v2.32: botón de copiar el enlace de YouTube en los vídeos con ❤️ (para pegarlo en «Descargar»). Solo Emmanuel y Elibel. */
+function btnEnlaceYT(vid){
+  if(typeof hayWeb !== 'function' || !hayWeb() || !esFavVideo(vid)) return '';
+  return '<button type="button" class="r-a copiar-yt" aria-label="Copiar enlace" title="Copiar enlace" data-copiar-yt="'+esc(vid)+'">'+
+    '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle" aria-hidden="true">'+
+    '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg></button>';
+}
+async function copiarEnlaceYT(vid){
+  var url = 'https://www.youtube.com/watch?v=' + vid, bien = false;
+  try{ await navigator.clipboard.writeText(url); bien = true; }catch(_){}
+  if(!bien){                                  // por si el teléfono no deja: el método antiguo
+    var x = document.createElement('textarea');
+    x.value = url; x.readOnly = true; x.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+    document.body.appendChild(x); x.select(); x.setSelectionRange(0, url.length);
+    try{ bien = document.execCommand('copy'); }catch(_){}
+    x.remove();
+  }
+  if(bien) toast('Enlace copiado. Pégalo en «Descargar».', 'bueno', 3000);
+  else toast('No se pudo copiar el enlace.', 'malo', 3000);
+}
 function filaVideoFav(v){
   return '<div class="row" data-ver-yt="'+esc(v.vid)+'">'+
     '<span class="art" style="background-image:url(\'https://i.ytimg.com/vi/'+esc(v.vid)+'/mqdefault.jpg\'),'+tono(v.vid)+
       ';background-size:cover;background-position:center"></span>'+
     '<span class="r-x"><span class="r-t">'+esc(v.titulo||v.vid)+'</span><span class="r-s">'+esc(v.canal||'YouTube')+'</span></span>'+
-    '<span class="r-a on" data-fav-video="'+esc(v.vid)+'">'+corazon(true, 22)+'</span></div>';
+    btnEnlaceYT(v.vid) + '<span class="r-a on" data-fav-video="'+esc(v.vid)+'">'+corazon(true, 22)+'</span></div>';
 }
 var ytTituloActual = {vid:'', titulo:'', canal:''};
 function pintarYouTube(){
@@ -4283,6 +4320,7 @@ function pintarYouTube(){
   if(ytVerId){
     h += '<button class="btn '+(esFavVideo(ytVerId)?'suave':'solido')+'" data-fav-video="'+esc(ytVerId)+'">'+
            (esFavVideo(ytVerId)?corazon(true, 18)+'&nbsp; Guardado en Favoritas':corazon(false, 18)+'&nbsp; Guardar vídeo')+'</button>'+
+         (btnEnlaceYT(ytVerId) ? '<button class="btn" data-copiar-yt="'+esc(ytVerId)+'">📋&nbsp; Copiar enlace</button>' : '')+
          '<button class="btn" data-compartir-video="'+esc(ytVerId)+'">📤&nbsp; Compartir vídeo</button>';
   }
   if(ytBuscando) h += '<div class="note">Buscando en YouTube…</div>';
@@ -4296,7 +4334,7 @@ function pintarYouTube(){
           (v.miniatura ? '' : '▶') + '</span>' +
         '<span class="r-x"><span class="r-t">'+esc(v.titulo)+'</span>'+
         '<span class="r-s">'+esc(v.canal)+(v.seg?' · '+m+':'+(s<10?'0':'')+s:'')+'</span></span>'+
-        '<span class="r-a '+(esFavVideo(v.vid)?'on':'')+'" data-fav-video="'+esc(v.vid)+'">'+corazon(esFavVideo(v.vid), 22)+'</span></div>';
+        btnEnlaceYT(v.vid) + '<span class="r-a '+(esFavVideo(v.vid)?'on':'')+'" data-fav-video="'+esc(v.vid)+'">'+corazon(esFavVideo(v.vid), 22)+'</span></div>';
     }).join('');
   }else if(ytTexto){
     h += '<div class="vacio"><span class="em">📺</span>Sin resultados para «'+esc(ytTexto)+'».</div>';
@@ -5774,11 +5812,14 @@ function pintarVista(){
   else if(vistaActual === 'buscar') pintarBuscar();
   else if(vistaActual === 'biblio') pintarBiblio();
   else if(vistaActual === 'ajustes') pintarAjustes();
+  else if(vistaActual === 'web' && typeof pintarWeb === 'function') pintarWeb();
 }
 
 /* ═════════════════ CLICS ════════════════════════════════════════ */
 document.addEventListener('click', async function(ev){
   var t = ev.target, el;
+
+  if((el = t.closest('[data-copiar-yt]'))){ ev.stopPropagation(); copiarEnlaceYT(el.dataset.copiarYt); return; }
 
   // eliminar canciones
   if((el = t.closest('[data-borrar-pedir]'))){ hojaBorrar([el.dataset.borrarPedir]); return; }
@@ -7058,6 +7099,52 @@ document.addEventListener('visibilitychange', function(){
   }
 });
 
+/* v2.32 · pestaña «Descargar»: una web de fuera dentro de la app. SOLO Emmanuel y Elibel (los niños no la ven).
+   Va en un marco cerrado (sandbox): no puede cambiar de página la app, abrir ventanas ni leer nada de aquí.
+   No se carga hasta que se entra por primera vez. */
+var WEB_DENTRO = 'https://cnvmp3.dev/';
+function hayWeb(){ return window.__QUIEN === 'emmanuel' || window.__QUIEN === 'elibel'; }
+function avisoWeb(txt, reintentar){
+  var a = $('web-aviso');
+  a.innerHTML = '<span>' + txt + '</span>' + (reintentar ? '<button class="btn" id="web-otra">🔄&nbsp; Reintentar</button>' : '');
+  a.style.display = '';
+}
+function pintarWeb(){
+  if(!hayWeb() || $('web-marco')) return;
+  if(!navigator.onLine){ avisoWeb('Sin internet. Esta pestaña lo necesita.', true); return; }
+  avisoWeb('Abriendo la web…');
+  var f = document.createElement('iframe');
+  f.id = 'web-marco'; f.title = 'Web de fuera';
+  f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-downloads');
+  f.setAttribute('referrerpolicy', 'no-referrer');
+  f.style.visibility = 'hidden';
+  var lento = setTimeout(function(){           // 15 s sin cargar: se quita y se ofrece repetir
+    f.remove(); avisoWeb('La web no responde.', true);
+  }, 15000);
+  f.onload = function(){ clearTimeout(lento); f.style.visibility = ''; $('web-aviso').style.display = 'none'; };
+  f.src = WEB_DENTRO;
+  $('web-caja').appendChild(f);
+}
+(function(){
+  if(!hayWeb()) return;
+  var v = document.createElement('div');
+  v.className = 'view'; v.id = 'v-web';
+  v.innerHTML = '<div class="vhead"><div><h2>Descargar</h2></div><div class="gear" data-ir="ajustes">⚙️</div></div>' +
+    '<div class="web-nota"><span>Web de fuera. No pongas contraseñas ni instales nada.</span>' +
+    '<a href="' + WEB_DENTRO + '" target="_blank" rel="noopener noreferrer">Abrir aparte</a></div><div id="web-caja"><div id="web-aviso"></div></div>' +
+    '<button class="btn suave" id="web-anadir">➕&nbsp; Añadir el MP3 descargado</button>';
+  v.addEventListener('click', function(ev){
+    if(ev.target.closest('#web-otra')) pintarWeb();
+    else if(ev.target.closest('#web-anadir')) guiaAnadir();   // lo mismo que Biblioteca → Añadir música
+  });
+  $('v-ajustes').parentNode.insertBefore(v, $('v-ajustes'));
+  var b = document.createElement('button');
+  b.dataset.ir = 'web';
+  b.innerHTML = '<span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5"/><path d="M7 10.5l5 5 5-5"/><path d="M4.5 20.5h15"/></svg></span>Descargar';
+  $('barra').appendChild(b);
+})();
+/* fin pestaña «Descargar» */
+
 arrancar();
 
 /* v2.18 · informe automático: se sube solo a la nube de la familia (Firestore, sin SDK) para que
@@ -7077,11 +7164,26 @@ async function cifrarInforme(texto){
   var llave = await crypto.subtle.encrypt({name:'RSA-OAEP'}, rsa, await crypto.subtle.exportKey('raw', aes));
   return 'v1.' + b64(llave) + '.' + b64(iv) + '.' + b64(datos);
 }
+/* v2.32: un aparato vacío (p. ej. la app abierta en el navegador del PC) no puede tapar la copia ni el informe
+   buenos del teléfono. Pasó el 20/12/2026. Si la nube no contesta, tampoco se sube: ya lo hará la próxima vez. */
+async function aparatoVacio(){
+  if((CANCIONES || []).length) return false;
+  var d = await datosCopia();
+  var algo = d.listas.length || d.videos.length || d.favAu.length || d.hist.length || d.emisoras.length;
+  if(!algo) return true;
+  var r = await fetch(INFORME_NUBE + 'musica-canciones-' + yo + '?key=' + INFORME_KEY + '&mask.fieldPaths=total');
+  if(r.status === 404) return false;
+  if(!r.ok) return true;
+  var f = (await r.json()).fields;
+  return !!(f && f.total && +f.total.integerValue > 0);
+}
 async function subirInforme(forzar){
   try{
     if(!yo || !navigator.onLine || !window.crypto || !crypto.subtle) return;
     var ult = 0; try{ ult = +(localStorage.getItem('mm_informe_nube_' + APP_VERSION) || 0); }catch(_){}
     if(!forzar && Date.now() - ult < 3 * 36e5) return;
+    var vacio = await aparatoVacio();
+    if(vacio && !forzar) return;
     try{ localStorage.setItem('mm_informe_nube_' + APP_VERSION, String(Date.now())); }catch(_){}
     var t = await textoInforme();
     var r = await fetch(INFORME_NUBE + 'musica-informe-' + yo + '?key=' + INFORME_KEY, {
@@ -7090,6 +7192,7 @@ async function subirInforme(forzar){
         version:{stringValue:APP_VERSION}, fecha:{timestampValue:new Date().toISOString()}}})
     });
     if(!r.ok) anotar('informe nube', 'HTTP ' + r.status);
+    if(vacio) return;      // «Enviar informe» a mano: solo el informe, nunca la lista ni la copia
     // v2.19: la lista de canciones (solo datos, nunca el audio)
     var L = (CANCIONES || []).map(function(c){
       var avisos = [];

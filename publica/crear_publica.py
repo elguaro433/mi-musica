@@ -124,6 +124,7 @@ cambiar("""'<a class="btn" href="privacidad.html" target="_blank" rel="noopener"
 # 10b · Nada de la nube ni del WhatsApp de la familia (v2.17/v2.18 de la privada): los informes solo por correo
 cambiar_re(r"/\* v2\.18 · informe automático.*?document\.addEventListener\('visibilitychange', function\(\)\{ if\(document\.hidden\) subirInforme\(false\); \}\);\n",
            "async function subirInforme(){}   // versión pública: nunca sube nada a ninguna nube\n")
+cambiar_re(r"/\* v2\.32 · pestaña «Descargar».*?/\* fin pestaña «Descargar» \*/\n\n", '')
 cambiar_re(r"var WSP_INFORME = '\d+';", "var WSP_INFORME = '';   // versión pública: sin WhatsApp")
 
 # 10c · Opiniones de los usuarios (lo pide Google para dar el acceso a producción)

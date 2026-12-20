@@ -22,6 +22,13 @@
 - Informes del 11/10 de los dos móviles con la 2.5: sin fallos nuevos. La 2.6
   solo apunta `orden de iOS: ▶/pausa/parar` en la línea de tiempo.
 
+- **v2.32 (20/12/2026) — (1) pestaña «Descargar»** (5.º botón, solo emmanuel y elibel) con `cnvmp3.dev` en un iframe
+  con sandbox. La pidió él el 20/12 tras avisarle de que el dominio es nuevo y sin confirmar (el conocido era cnvmp3.com,
+  caído desde el 12/12). Cambia lo que ponía en «Decisiones CERRADAS». Para quitarla o cambiar de web: `WEB_DENTRO`.
+  SIN PROBAR en iPhone: si la descarga sale dentro de la app; si no, «Abrir aparte». La pública no la lleva.
+  Los vídeos de YouTube con ❤️ llevan al lado un botón de copiar el enlace (`btnEnlaceYT`), solo ellos dos.
+  **(2) `aparatoVacio()`:** un navegador sin música ya no tapa la copia/informe buenos (el 20/12 la app abierta en el PC
+  dejó la copia de Emmanuel en 0 canciones). No abrir versiones viejas en el PC con `?p=`.
 - **v2.31 (13/12/2026) — copia automática en la nube.** `datosCopia()` (lo mismo que la copia manual de Ajustes,
   sin MP3) sube cifrada a `appdata/musica-copia-<persona>` junto con el informe (como mucho cada 3 h). Sacarla:
   `node ../../_utiles/copia_musica.js [persona]` → `Escritorio\Copias Mi Música\MiMusica-<persona>-<fecha>.json`;
@@ -184,11 +191,11 @@
 ## Decisiones CERRADAS (no volver a ofrecer ni discutir)
 
 - Color neón oscuro morado/rosa. NO dorado.
-- Barra de 4: Inicio · Buscar · Radio · Biblioteca. Buscar = Música · YouTube.
+- Barra de 4: Inicio · Buscar · Radio · Biblioteca (desde la 2.32, Emmanuel y Elibel tienen además «Descargar»). Buscar = Música · YouTube.
 - Un enlace por persona, perfil bloqueado (`mm_bloqueado`). Sin PIN ni login. Personas: emmanuel, elibel,
   emiliano y alejandro (Emmanuel Alejandro); los niños en sus tablets Android.
 - Emisoras del teléfono (las ven los dos); ❤️ de cada uno.
-- **NO:** bajar audio de YouTube a MP3 (ni webs «YouTube to MP3»), vistas
+- **NO:** bajar audio de YouTube a MP3 desde la propia app (la web de la pestaña «Descargar» la pidió él el 20/12), vistas
   previas de 30 s, sugerir Apple Music/Spotify como «solución», Sideloadly o
   firma de 7 días, crossfade/mezcla/Web Audio (deja la app muda con la pantalla
   apagada; quitado en v1.37.3), modo «Mezclar» (`ambient`).

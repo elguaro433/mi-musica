@@ -6,20 +6,15 @@
    ⚠️ IMPORTANTE: este service worker NUNCA toca IndexedDB. La música vive ahí.
    Borrar estas cachés no borra ni una canción.                                 */
 
-const VERSION = '2.32';
+const VERSION = '2.33';
 const CACHE = 'mimusica-' + VERSION;
 
 const ARMAZON = [
   './', './index.html', './manifest.json',
   './elibel.html', './emmanuel.html', './limpiar.html', './manifest-elibel.json', './emiliano.html', './alejandro.html', './manifest-emiliano.json', './manifest-alejandro.json',
   './icon-180.png', './icon-192.png', './icon-512.png',
-  './logo.png',
-  './splash-375x812.png',
-  './splash-390x844.png',
-  './splash-393x852.png',
-  './splash-402x874.png',
-  './splash-430x932.png',
-  './splash-440x956.png'
+  './logo.png'
+  // v2.33: las 6 pantallas de arranque (6 MB) ya no se guardan: solo las pide iOS al añadir el icono.
 ];
 
 // Solo cacheamos lo nuestro y las fuentes. Nunca los streams de radio

@@ -22,6 +22,19 @@
 - Informes del 11/10 de los dos móviles con la 2.5: sin fallos nuevos. La 2.6
   solo apunta `orden de iOS: ▶/pausa/parar` en la línea de tiempo.
 
+- **v2.33 (20/12/2026) — ficha de lo descargado y repaso de toda la app.** (1) «Añadir el MP3 descargado» pasa por una
+  ficha (`abrirFichas` → `siguienteFicha` → `pintarFicha` → `guardarFicha`, hasta 10 archivos, uno a uno): `limpiarDescarga()`
+  quita la basura del nombre, `opcionesFicha()` busca en Apple y, si no encaja nada, también en Deezer; `notaFicha()` compara
+  palabras y duración (nivel 2 = segura, 1 = «creo que es esta», 0 = solo sugerencia). La carátula se guarda DENTRO de la canción.
+  Si ya la tiene, avisa con los kbps de las dos. El mismo archivo otra vez = corrige los datos. Solo emmanuel y elibel; el
+  botón de Biblioteca sigue entrando directo. (2) Copiar enlace → aviso con botón «Ir a Descargar» y recordatorio allí
+  (`mm_yt_copiado`); a la web de fuera NO se le puede poner el enlace (otro dominio; probado `?url=`, `?v=`, `#`…).
+  Él pidió la descarga automática dentro de la app: se le dijo que NO (bajar audio de YouTube desde la app).
+  (3) Arreglos: filas de Inicio metidas hacia dentro y cortadas; ▶ y «modo coche» sin nada puesto no hacían nada
+  (`nadaQueRetomar`); el aviso tapaba el ▶ en modo coche; restaurar dos veces duplicaba las listas; a Elibel le salía «Elibel
+  tiene las suyas»; «Ocupa en el teléfono» decía 9 MB (iOS no cuenta los MP3): ahora suma los archivos. `sw.js` ya no guarda
+  las 6 pantallas de arranque (6 MB por móvil y por versión). Probado en WebKit y Chrome; FALTA en iPhone de verdad.
+  **Notificaciones:** la app no tiene ninguna. Propuesta pendiente de su sí: push desde el PC, como Mi Casa (`push.py`).
 - **v2.32 (20/12/2026) — (1) pestaña «Descargar»** (5.º botón, solo emmanuel y elibel) con `cnvmp3.dev` en un iframe
   con sandbox. La pidió él el 20/12 tras avisarle de que el dominio es nuevo y sin confirmar (el conocido era cnvmp3.com,
   caído desde el 12/12). Cambia lo que ponía en «Decisiones CERRADAS». Para quitarla o cambiar de web: `WEB_DENTRO`.

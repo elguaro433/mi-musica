@@ -413,6 +413,11 @@ a.btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box
 #barra button.on .i svg{stroke-width:2.4}
 #barra button.on{color:var(--purple)}
 
+/* v2.33: las listas automáticas y los países de Inicio salían metidos hacia dentro y cortados a la derecha */
+#inicio-cuerpo > .tabs{margin-left:calc(-1 * (var(--gutter) + var(--sal)));margin-right:calc(-1 * (var(--gutter) + var(--sar)));
+  padding-left:calc(var(--gutter) + var(--sal));padding-right:calc(var(--gutter) + var(--sar))}
+/* v2.33: en modo coche el aviso tapaba el botón ▶ */
+body.coche #toast{bottom:auto;top:calc(var(--sat) + 62px)}
 /* ---------- pestaña «Descargar» (v2.32) ---------- */
 .copiar-yt{background:none;border:0;font-family:inherit;cursor:pointer}
 .copiar-yt:active{color:var(--purple)}
@@ -429,6 +434,24 @@ a.btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box
   padding:20px;text-align:center;color:var(--muted);font-size:calc(14px * var(--esc))}
 #web-aviso .btn{width:auto;padding-left:22px;padding-right:22px}
 #web-anadir{margin:10px 0 0;flex:0 0 auto}
+.web-cop{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:12px;padding:9px 12px;margin:0 0 8px;
+  font-size:calc(12.5px * var(--esc));line-height:1.4;color:var(--ink);flex:0 0 auto}
+.toast-ir{pointer-events:auto;display:block;width:100%;margin-top:9px;padding:11px;border:0;border-radius:11px;background:var(--purple);color:#120e1e;
+  font:700 calc(13.5px * var(--esc)) var(--font-d);cursor:pointer}
+/* ---------- ficha de la canción descargada (v2.33) ---------- */
+.fi-cab{display:flex;gap:14px;align-items:center;margin:0 0 14px}
+.fi-cab .art{width:76px;height:76px;border-radius:13px;font-size:30px}
+.fi-est{flex:1;min-width:0;font-size:calc(13px * var(--esc));line-height:1.4;color:var(--muted)}
+.fi-est b{display:block;font-size:calc(14.5px * var(--esc));color:var(--ink);margin-bottom:2px}
+.fi-c{display:block;margin:0 0 10px;font-size:calc(12px * var(--esc));color:var(--muted)}
+.fi-c input,.fi-c select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:12px 13px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card2);color:var(--ink);font-family:inherit;font-size:max(16px, calc(14.5px * var(--esc)));-webkit-appearance:none;appearance:none}
+.fi-c input:focus,.fi-c select:focus{outline:none;border-color:var(--purple)}
+.fi-c select{padding-right:34px;text-overflow:ellipsis;background-repeat:no-repeat;background-position:right 12px center;background-size:14px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a99bd0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
+.fi-dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fi-dos.una{grid-template-columns:1fr}
+.fi-av{border-left:3px solid var(--red);background:var(--card);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:calc(12.5px * var(--esc));line-height:1.45}
 
 /* ---------- los niños en su tablet (v2.14) ----------
    Emiliano y Emmanuel Alejandro usan tablets Lenovo de 10" (unos 1000x560 en horizontal):
@@ -700,7 +723,7 @@ body.coche #coche-salir{display:block}
       <button id="b-next" aria-label="Siguiente"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M15.6 5H18v14h-2.4zM4 5.6v12.8a.8.8 0 0 0 1.25.66l8.85-5.4a.8.8 0 0 0 0-1.32L5.25 6.94A.8.8 0 0 0 4 5.6z"/></svg></button>
       <button class="sm" id="b-rep" aria-label="Repetir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
     </div>
-    <div class="now-extra"><button class="pill" id="b-letra">🎤&nbsp; Letra</button><button class="pill" id="b-compartir">📤&nbsp; Compartir</button><button class="pill" id="b-apagar">⏹&nbsp; Apagar la radio</button></div>
+    <div class="now-extra"><button class="pill" id="b-letra">🎤&nbsp; Letra</button><button class="pill" id="b-compartir">📤&nbsp; Compartir</button><button class="pill" id="b-apagar" style="display:none">⏹&nbsp; Apagar la radio</button></div>
     <div id="letra"></div>
     <div class="cola" id="cola"></div>
     <button id="coche-salir">✕&nbsp; Salir del modo coche</button>
@@ -760,7 +783,7 @@ body.coche #coche-salir{display:block}
    MI MÚSICA — Familia Díaz González · Creador: Emmanuel Díaz
    Una sola página. Todo lo tuyo se guarda en este teléfono.
    ═══════════════════════════════════════════════════════════════════ */
-var APP_VERSION = '2.32';
+var APP_VERSION = '2.33';
 var ES_ANDROID = /Android/i.test(navigator.userAgent);   // tablets de los niños
 
 /* ─── Iconos propios en vez de emojis (v2.4) ─────────────────────────
@@ -938,7 +961,6 @@ var EMISORAS = [{"ciudad": "Andorra", "nombre": "RNA - Radio Nacional d'Andorra"
 var CIUDADES = [['Andorra','🇦🇩','Andorra'],['Barquisimeto','🇻🇪','Barquisimeto'],
                 ['Caracas','🇻🇪','Caracas'],['Bogota','🇨🇴','Bogotá'],['Espana','🇪🇸','España'],
                 ['Alegre','🌴','Alegre del mundo']];
-function plural(n, uno, varios){ return n + ' ' + (n === 1 ? uno : varios); }
 /* La foto de cada persona. Va en localStorage y no en IndexedDB a
    propósito: son 20 KB, no hace falta tocar el esquema de la base ni
    arriesgar una migración por una foto. */
@@ -2535,7 +2557,7 @@ function ponerRadioPedida(nombre, texto){
 async function retomar(){
   try{
     var u = JSON.parse(localStorage.getItem('mm_ultimo_'+yo) || 'null');
-    if(!u) return;
+    if(!u) return nadaQueRetomar();
     if(u.tipo === 'radio'){
       var L = listaEmisoras();
       for(var i=0;i<L.length;i++) if(L[i].nombre === u.titulo){ tocarRadio(L[i]); return; }
@@ -2543,7 +2565,15 @@ async function retomar(){
       await tocarCancion(u.id);
       if(u.seg > 3) setTimeout(function(){ try{ audio.currentTime = u.seg; }catch(_){} }, 500);
     }
+    if(!actual) return nadaQueRetomar();       // lo último era una canción borrada o una emisora quitada
   }catch(err){ anotar('retomar', err.message); }
+}
+/* v2.33: ▶ (o «modo coche») sin nada que retomar no hacía nada. Ahora pone tu música mezclada o lo dice. */
+async function nadaQueRetomar(){
+  var ids = CANCIONES.filter(function(c){ return !c.falta && !esMezcla(c); }).map(function(c){ return c.id; });
+  if(!ids.length){ toast('Elige una canción o una emisora para empezar.', null, 3500); return; }
+  ids = barajarMusica(ids);
+  await tocarCancion(ids[0], ids); pintarVista();
 }
 
 /* ═════════════════ MEDIA SESSION (pantalla de bloqueo y coche) ══ */
@@ -2920,6 +2950,7 @@ function ponerMetadata(blobURL, remota){
 }
 var IC_PLAY  = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><path d="M8.2 5.3v13.4a1 1 0 0 0 1.5.86l11-6.7a1 1 0 0 0 0-1.72l-11-6.7a1 1 0 0 0-1.5.86z"/></svg>';
 var IC_PAUSA = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><rect x="6" y="4.8" width="4.2" height="14.4" rx="1.4"/><rect x="13.8" y="4.8" width="4.2" height="14.4" rx="1.4"/></svg>';
+$('b-pp').innerHTML = $('m-pp').innerHTML = IC_PLAY;     // v2.33: hasta que sonaba algo, el botón grande salía vacío
 function pintarBotones(sonando){
   $('m-pp').innerHTML = sonando ? IC_PAUSA : IC_PLAY;
   $('b-pp').innerHTML = sonando ? IC_PAUSA : IC_PLAY;
@@ -3009,8 +3040,9 @@ function guardarDuracion(id, d){
   }).catch(function(){});
 }
 
-async function anadirFicheros(lista){
-  if(!lista || !lista.length) return;
+async function anadirFicheros(lista, fichas){
+  var hechas = [];                      // ids guardados (los usa la ficha para meterlos en una lista)
+  if(!lista || !lista.length) return hechas;
   var ok = 0, repes = 0, malos = 0, mejoradas = 0;
   toast('Añadiendo ' + lista.length + (lista.length===1?' canción…':' canciones…'));
 
@@ -3032,6 +3064,7 @@ async function anadirFicheros(lista){
       var buf = await f.arrayBuffer();
       var h = await huella(buf);
       var meta = etiquetas(buf, f.name);
+      if(fichas && fichas[i]) for(var kf in fichas[i]) meta[kf] = fichas[i][kf];
       var cal = calidad(buf, f.type || f.name);
 
       // ¿ya existe el AUDIO en el teléfono? (lo comparten los dos perfiles)
@@ -3040,7 +3073,14 @@ async function anadirFicheros(lista){
         await guardar('audios', {hash:h, blob:new Blob([buf], {type:f.type||'audio/mpeg'}), bytes:f.size});
 
       // ¿ya la tiene ESTA persona?
-      if(mias[h]){ repes++; continue; }
+      if(mias[h]){
+        hechas.push(yo + '_' + h);
+        // El mismo archivo otra vez, pero con la ficha revisada: se corrigen los datos (nombre, cantante, carátula…).
+        var vf = fichas && fichas[i] ? await leer('canciones', yo + '_' + h) : null;
+        if(vf){ for(var kv in fichas[i]) if(fichas[i][kv]) vf[kv] = fichas[i][kv]; await guardar('canciones', limpia(vf)); ok++; }
+        else repes++;
+        continue;
+      }
       // ¿Es otra versión de una que ya tienes (mismo título y cantante; p. ej. con el volumen igualado)?
       // Se cambia el audio y se conserva todo lo demás: ❤️, veces, listas y cola (v1.37.12).
       var vieja = mismaCancion(meta);
@@ -3051,7 +3091,7 @@ async function anadirFicheros(lista){
         await guardar('canciones', limpia(vieja));
         mias[h] = true; delete mias[hv];
         if(!(actual && actual.hash === hv)) await soltarAudioSiHuerfano(hv);
-        mejoradas++; continue;
+        hechas.push(vieja.id); mejoradas++; continue;
       }
       mias[h] = true;
 
@@ -3060,7 +3100,7 @@ async function anadirFicheros(lista){
         album: meta.album, genero: meta.genero, anio: meta.anio, caratula: meta.caratula,
         fav:false, veces:0, anadida:Date.now(), dur:0, bytes:f.size, cal:cal
       }));
-      ok++;
+      hechas.push(yo + '_' + h); ok++;
     }catch(err){
       malos++; anotarSeguro('anadir', err, f && f.name);
     }
@@ -3072,6 +3112,7 @@ async function anadirFicheros(lista){
   if(repes) msg += ' · ' + repes + ' ya la' + (repes===1?' tenías':'s tenías');
   if(malos) msg += ' · ' + malos + ' no se pudo leer';
   toast(msg, (ok || mejoradas)?'bueno':'malo', 4500);
+  return hechas;
 }
 function mismaCancion(meta){
   var t = String(meta.titulo || '').toLowerCase().trim(), a = String(meta.artista || '').toLowerCase().trim();
@@ -3236,7 +3277,12 @@ async function importarCopia(file){
              await guardar('canciones', limpia(c)); rec++; }
     }
     for(var j=0;j<(d.listas||[]).length;j++){
-      var l = d.listas[j];
+      var l = d.listas[j], ya0 = null;
+      for(var lj=0;lj<LISTAS.length;lj++) if(LISTAS[lj].nombre === l.nombre) ya0 = LISTAS[lj];
+      if(ya0){                                  // v2.33: restaurar dos veces duplicaba las listas; ahora se juntan
+        ya0.canciones = (ya0.canciones||[]).concat((l.canciones||[]).filter(function(id){ return (ya0.canciones||[]).indexOf(id) < 0; }));
+        await guardar('listas', ya0); continue;
+      }
       await guardar('listas', {id:'l_'+yo+'_'+Date.now()+'_'+j, duenyo:yo,
                                nombre:l.nombre, canciones:l.canciones||[]});
     }
@@ -3494,14 +3540,6 @@ function masOidas(){
   return Object.keys(c).filter(function(k){ return c[k].n >= 2 && c[k].e; })
     .sort(function(a, b){ return (c[b].n - c[a].n) || (c[b].t - c[a].t); })
     .slice(0, 8).map(function(k){ return c[k].e; });
-}
-function radiosDeExitos(){
-  var L = listaEmisoras(), r = [];
-  HITS_RADIO.forEach(function(n){
-    for(var i=0;i<L.length;i++) if(L[i].nombre === n){
-      var o = {}; for(var k in L[i]) o[k] = L[i][k]; o.tipo = 'radio'; r.push(o); break; }
-  });
-  return r;
 }
 /* Un toque en el estilo: se busca y ya suena la más escuchada; las demás quedan debajo. */
 async function radioPorEstilo(tag, nombre){
@@ -3830,7 +3868,7 @@ var IC_MEZCLA = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" str
 function chipsAuto(){
   var A = listasAuto();
   if(!A.length) return '';
-  return '<div class="hscroll" style="margin:6px 0 6px">' + A.map(function(l, i){
+  return '<div class="hscroll" style="margin-top:6px;margin-bottom:6px">' + A.map(function(l, i){
     var ico = l.id === 'auto_todo' ? IC_MEZCLA : '<span style="font-size:22px;line-height:1">'+l.icono+'</span>';
     return '<button class="chipauto'+(i === 0 ? ' principal' : '')+'" data-auto="'+esc(l.id)+'">'+ico+'<span>'+esc(l.nombre)+'</span></button>'; }).join('') + '</div>';
 }
@@ -4301,7 +4339,11 @@ async function copiarEnlaceYT(vid){
     try{ bien = document.execCommand('copy'); }catch(_){}
     x.remove();
   }
-  if(bien) toast('Enlace copiado. Pégalo en «Descargar».', 'bueno', 3000);
+  if(bien){
+    var vc = VIDEOS.filter(function(v){ return v.vid === vid; })[0] || {};
+    try{ localStorage.setItem('mm_yt_copiado', JSON.stringify({vid:vid, titulo:vc.titulo || '', canal:vc.canal || '', t:Date.now()})); }catch(_){}
+    toast('Enlace copiado.<button type="button" class="toast-ir" data-ir="web">Ir a Descargar</button>', 'bueno', 7000);
+  }
   else toast('No se pudo copiar el enlace.', 'malo', 3000);
 }
 function filaVideoFav(v){
@@ -4556,17 +4598,6 @@ function filaAudius(p, i){
     '<span class="r-a '+(esFavAudius(p.id)?'on':'')+'" data-au-fav="'+i+'">'+
       (esFavAudius(p.id)?'\u2764\uFE0F':'\u2661')+'</span></div>';
 }
-function bloqueAudius(){
-  var h = '';
-  if(auBuscando) return '<div class="note">Buscando en Audius\u2026</div>';
-  if(auResultados.length){
-    h += '<div class="shelf-t">'+(auTexto ? '\uD83D\uDD0E '+esc(auTexto) : '\uD83D\uDD25 Lo que m\u00e1s suena ahora')+'</div>';
-    h += auResultados.map(function(p,i){ return filaAudius(p,i); }).join('');
-    return h;
-  }
-  if(auFallo) return '<div class="vacio"><span class="em">\uD83C\uDFB5</span>'+esc(auFallo)+'</div>';
-  return '<div class="vacio"><span class="em">\uD83C\uDFB5</span>Buscando m\u00fasica\u2026</div>';
-}
 function pintarDescubrir(){
   var C = $('tab-cuerpo'), h = '';
 
@@ -4809,7 +4840,9 @@ function avisoSelector(){
       '<button class="opc" data-cerrar-hoja="1" style="margin-top:8px"><span class="em">✕</span><span class="tx"><b>Cerrar</b></span></button>');
   }, 1500);
 }
-function guiaAnadir(){
+var PARA_FICHA = false;             // v2.33: lo elegido viene del botón de «Descargar» y pasa por la ficha
+function guiaAnadir(ficha){
+  PARA_FICHA = ficha === true;
   var vista = false;
   try{ vista = localStorage.getItem('mm_guia_anadir') === '1'; }catch(_){}
   if(vista){ abrirSelector(); return; }
@@ -4845,7 +4878,7 @@ var GENEROS_REGLAS = [
   [/soundtrack|banda sonora|bso|pel[ií]cula/i, 'Bandas sonoras'],
   [/ranchera|mariachi|regional|mexican|norte|banda|corrido/i, 'Regional mexicano'],
   [/bolero|balada|romant/i, 'Baladas'],
-  [/llanera|folcl|folk|world|mundial|tradicional|ra[ií]ces|gaita|aguinaldo|navid|afro/i, 'Folclore y mundial'],
+  [/llanera|folcl|folk|world|mundial|mundo|tradicional|ra[ií]ces|gaita|aguinaldo|navid|afro/i, 'Folclore y mundial'],
   [/country/i, 'Country'],
   [/infantil|children|ni[nñ]os/i, 'Infantil'],
   [/pop/i, 'Pop'],
@@ -5067,7 +5100,7 @@ function pintarBiblio(){
     if(!favC.length && !favE.length && !favA.length && !VIDEOS.length){
       C.innerHTML = '<div class="vacio"><span class="em">♥</span>Todavía no has marcado nada.<br>'+
         'Toca el corazón de una canción, una emisora<br>o un vídeo y aparecerá aquí.<br><br>'+
-        '<span style="font-size:calc(12.5px * var(--esc))">Son tuyas: Elibel tiene las suyas.</span></div>' +
+        '<span style="font-size:calc(12.5px * var(--esc))">' + (yo === 'emmanuel' ? 'Son tuyas: Elibel tiene las suyas.' : 'Son solo tuyas.') + '</span></div>' +
         (hh.length ? estante('🕐 Escuchado hace poco', 'bh', hh) : '') +
         '<button class="btn solido" data-ir-tab="musica">🎧&nbsp; Buscar un cantante</button>' +
         '<button class="btn" data-ir-tab="radio">📻&nbsp; Ir a la radio</button>';
@@ -5161,7 +5194,7 @@ function pintarBiblio(){
       '<span class="r-s">'+l.length+(l.length===1?' canción':' canciones')+'</span></span></div>'; }).join('');
 }
 
-function mbTxt(b){ return b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB'; }
+function mbTxt(b){ return b >= 1073741824 ? (b / 1073741824).toFixed(1).replace('.', ',') + ' GB' : b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB'; }
 async function pintarAjustes(){
   var p = PERSONAS[yo];
   var ocupa = '', cuota = '';
@@ -5171,6 +5204,9 @@ async function pintarAjustes(){
       ocupa = mbTxt(es.usage || 0); cuota = mbTxt(es.quota || 0);
     }
   }catch(_){}
+  // v2.33: iOS no cuenta los MP3 en «usage» (decía 9 MB con casi 2 GB de música): se suman los archivos.
+  var pesoM = CANCIONES.reduce(function(n, c){ return n + (c.falta ? 0 : (c.bytes || 0)); }, 0);
+  if(pesoM) ocupa = mbTxt(pesoM);
   var dd = datosRadio(), hoyK = new Date().toISOString().slice(0, 10), sem = 0;
   Object.keys(dd).sort().slice(-7).forEach(function(k){ sem += dd[k]; });
   var errores = [];
@@ -5243,7 +5279,7 @@ async function pintarAjustes(){
     '<div class="credito">Propiedad de la <b>Familia Díaz González</b><br>Creador: <b>Emmanuel Díaz</b><br>Versión '+APP_VERSION+'</div>'+
     '<div class="sign">Emmanuel Díaz</div>'+
     '<button class="btn" id="a-informe">📋&nbsp; Enviar informe (WhatsApp)</button>'+
-    '<button class="btn" id="a-reparar">🧹&nbsp; Limpiar caché y SW (conserva la música)</button></div>';
+    '<button class="btn" id="a-reparar">🧹&nbsp; Reparar la app (no borra tu música)</button></div>';
   plegarAjustes();
 }
 /* Cada tarjeta de Ajustes (menos la del perfil) se queda cerrada con solo su título; un toque la abre.
@@ -6106,7 +6142,7 @@ document.addEventListener('click', async function(ev){
                                  genero:eG.genero, url:eG.url, kbps:eG.kbps, codec:eG.codec,
                                  logo:eG.logo || ''});
       await cargarDatos(); pintarBuscar();
-      toast('Guardada. Ya sale con las tuyas, y la ven los dos.', 'bueno', 3500);
+      toast('Guardada. Ya sale con tus emisoras.', 'bueno', 3500);
     }
     return; }
   if((el = t.closest('[data-rb-tocar]'))){
@@ -6242,7 +6278,7 @@ document.addEventListener('click', async function(ev){
     return;
   }
   if(t.closest('#a-informe')){ copiarInforme(); subirInforme(true); return; }
-  if(t.closest('#a-reparar')){ if(confirm('Limpiaré el caché y el Service Worker.\nLa app se recargará.\n\nTu música NO se borra.')) reparar(); return; }
+  if(t.closest('#a-reparar')){ if(confirm('La app se vuelve a bajar y se abre de nuevo.\n\nTu música NO se borra.')) reparar(); return; }
 
   if(t.closest('#m-prev')){ ev.stopPropagation(); anterior(); return; }
   if(t.closest('#m-stop')){ ev.stopPropagation(); if(actual && actual.tipo === 'radio') apagarRadio(); else pausarYo(); return; }
@@ -6317,8 +6353,10 @@ $('ffoto').addEventListener('change', async function(e){
 $('ficheros').addEventListener('change', function(e){
   try{ localStorage.removeItem('mm_picker'); }catch(_){}
   anotar('selector', 'recibidos ' + (e.target.files ? e.target.files.length : 0) + ' archivos');
-  anadirFicheros(Array.prototype.slice.call(e.target.files));
+  var elegidos = Array.prototype.slice.call(e.target.files || []);
   e.target.value = '';
+  if(PARA_FICHA && typeof abrirFichas === 'function'){ PARA_FICHA = false; abrirFichas(elegidos); return; }
+  anadirFicheros(elegidos);
 });
 document.addEventListener('change', function(e){
   if(e.target.id === 'fcopia' && e.target.files[0]){ importarCopia(e.target.files[0]); e.target.value=''; }
@@ -6697,7 +6735,10 @@ function abrirHoja(html){
   $('hoja').classList.add('on');
   $('hoja-caja').scrollTop = 0;
 }
-function cerrarHoja(){ $('hoja').classList.remove('on'); $('hoja-caja').innerHTML = ''; }
+function cerrarHoja(){
+  $('hoja').classList.remove('on'); $('hoja-caja').innerHTML = '';
+  if(typeof fichaCerrada === 'function') fichaCerrada();
+}
 
 function buscarCancion(id){
   for(var i=0;i<CANCIONES.length;i++) if(CANCIONES[i].id === id) return CANCIONES[i];
@@ -6777,18 +6818,6 @@ function envReal(prop){
     var h = d.getBoundingClientRect().height;
     d.remove();
     return Math.round(h * 10) / 10;
-  }catch(_){ return -1; }
-}
-function medidaBarra(){
-  try{
-    var b = $('barra').getBoundingClientRect();
-    return Math.round(b.top) + ' → ' + Math.round(b.bottom) + '  (alto ' + Math.round(b.height) + ')';
-  }catch(_){ return '?'; }
-}
-function huecoAbajo(){
-  try{
-    var b = $('barra').getBoundingClientRect();
-    return Math.round(innerHeight - b.bottom);
   }catch(_){ return -1; }
 }
 function medidasPantalla(){
@@ -7099,7 +7128,7 @@ document.addEventListener('visibilitychange', function(){
   }
 });
 
-/* v2.32 · pestaña «Descargar»: una web de fuera dentro de la app. SOLO Emmanuel y Elibel (los niños no la ven).
+/* v2.32 · pestaña «Descargar» (y, desde la 2.33, la ficha de lo descargado): una web de fuera dentro de la app. SOLO Emmanuel y Elibel (los niños no la ven).
    Va en un marco cerrado (sandbox): no puede cambiar de página la app, abrir ventanas ni leer nada de aquí.
    No se carga hasta que se entra por primera vez. */
 var WEB_DENTRO = 'https://cnvmp3.dev/';
@@ -7109,8 +7138,16 @@ function avisoWeb(txt, reintentar){
   a.innerHTML = '<span>' + txt + '</span>' + (reintentar ? '<button class="btn" id="web-otra">🔄&nbsp; Reintentar</button>' : '');
   a.style.display = '';
 }
+function ytCopiado(horas){
+  try{ var y = JSON.parse(localStorage.getItem('mm_yt_copiado') || 'null'); return y && Date.now() - y.t < horas * 36e5 ? y : null; }catch(_){ return null; }
+}
 function pintarWeb(){
-  if(!hayWeb() || $('web-marco')) return;
+  if(!hayWeb()) return;
+  $('toast').innerHTML = '';
+  var yc = ytCopiado(0.5), cp = $('web-cop');
+  cp.style.display = yc ? '' : 'none';
+  cp.innerHTML = yc ? '📋 Copiado: <b>' + esc(yc.titulo || 'tu vídeo') + '</b>. Toca la casilla de la web y elige <b>Pegar</b>.' : '';
+  if($('web-marco')) return;
   if(!navigator.onLine){ avisoWeb('Sin internet. Esta pestaña lo necesita.', true); return; }
   avisoWeb('Abriendo la web…');
   var f = document.createElement('iframe');
@@ -7131,11 +7168,11 @@ function pintarWeb(){
   v.className = 'view'; v.id = 'v-web';
   v.innerHTML = '<div class="vhead"><div><h2>Descargar</h2></div><div class="gear" data-ir="ajustes">⚙️</div></div>' +
     '<div class="web-nota"><span>Web de fuera. No pongas contraseñas ni instales nada.</span>' +
-    '<a href="' + WEB_DENTRO + '" target="_blank" rel="noopener noreferrer">Abrir aparte</a></div><div id="web-caja"><div id="web-aviso"></div></div>' +
+    '<a href="' + WEB_DENTRO + '" target="_blank" rel="noopener noreferrer">Abrir aparte</a></div><div class="web-cop" id="web-cop" style="display:none"></div><div id="web-caja"><div id="web-aviso"></div></div>' +
     '<button class="btn suave" id="web-anadir">➕&nbsp; Añadir el MP3 descargado</button>';
   v.addEventListener('click', function(ev){
     if(ev.target.closest('#web-otra')) pintarWeb();
-    else if(ev.target.closest('#web-anadir')) guiaAnadir();   // lo mismo que Biblioteca → Añadir música
+    else if(ev.target.closest('#web-anadir')) guiaAnadir(true);   // como «Añadir música», pero pasa por la ficha
   });
   $('v-ajustes').parentNode.insertBefore(v, $('v-ajustes'));
   var b = document.createElement('button');
@@ -7143,6 +7180,244 @@ function pintarWeb(){
   b.innerHTML = '<span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5"/><path d="M7 10.5l5 5 5-5"/><path d="M4.5 20.5h15"/></svg></span>Descargar';
   $('barra').appendChild(b);
 })();
+/* ═════════ Ficha de la canción descargada (v2.33) ═══════════════
+   El MP3 que se elige con «Añadir el MP3 descargado» suele venir sin datos y con un nombre sucio.
+   Se limpia el nombre, se busca en Apple (y si no contesta, en Deezer) y se enseña todo para revisarlo.
+   Nunca se inventa: si no encaja bien, lo dice y deja escribirlo. */
+var FICHA = null;
+var RUIDO = 'official|oficial|officiel|video ?clip|videoclip|v[ií]deo|audio|lyrics?|letra|visuali[sz]er|explicit|hd|hq|uhd|4k|8k|m/?v|cover art|prod\\b|\\d{2,3} ?k(?:bps|b/?s)?|\\d{3,4}p|remaster\\w*|cnvmp3|y2mate|ytmp3\\w*|snapsave|mp3 ?download';
+function limpiarDescarga(nombre){
+  var t = String(nombre || '').replace(/\.(mp3|m4a|aac|wav|flac|ogg)$/i, '').replace(/_/g, ' ')
+    .replace(/[\u2013\u2014\u2010\u2011\u2212]/g, '-').replace(/[｜|]/g, ' | ')
+    .replace(/\b(?:www\.)?(?:cnvmp3|y2mate|ytmp3|yt1s|savefrom|snapsave|ssyoutube)(?:\.[a-z]{2,4})*\b/gi, ' ')
+    .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, ' ');
+  t = t.replace(new RegExp('[\\(\\[\\{][^\\)\\]\\}]*\\b(?:' + RUIDO + ')(?![a-z])[^\\)\\]\\}]*[\\)\\]\\}]', 'gi'), ' ');
+  t = t.replace(/\(\d{1,2}\)\s*$/, ' ');                                   // «cancion (1).mp3»
+  var fin = new RegExp('[\\s\\-|.,]*\\b(?:(?:' + RUIDO + '|music|musical|con|en|full|new|completa)\\b[\\s\\-|.,]*)+$', 'i');
+  if(new RegExp('\\b(?:' + RUIDO + ')[\\s\\-|.,]*$', 'i').test(t)){
+    var sinFin = t.replace(fin, ' ').trim();
+    if(sinFin && !(/ - /.test(t) && !/ - /.test(sinFin))) t = sinFin;      // «India Arie - Video» se llama así de verdad
+  }
+  var tro = t.split(' | ').map(function(x){ return x.trim(); }).filter(Boolean);
+  if(tro.length > 1) t = / - /.test(tro[0]) || !/ - /.test(tro.join(' ')) ? tro[0] : tro.join(' ');
+  return t.replace(/\s+-\s*$|^\s*-\s+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function palabrasDe(t){
+  return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(function(x){ return x && !/^(feat|ft|featuring|y|and|the|x|vs|with)$/.test(x); });
+}
+function parteDentro(a, b){                                 // qué parte de las palabras de a está en b
+  if(!a.length) return 0;
+  return a.filter(function(x){ return b.indexOf(x) >= 0; }).length / a.length;
+}
+function sinFeat(t){ return String(t || '').replace(/\s*[\(\[](?:feat|ft|con)\.? [^\)\]]*[\)\]]/gi, '').trim(); }
+var OTRAS = ['karaoke','tribute','tributo','cover','instrumental','nightcore','slowed','sped','remix','mix','live','vivo','acoustic','acustico','acustica','8','bit','version'];
+/* Nota de una opción contra el nombre del archivo y su duración. */
+function notaFicha(op, pal, dur){
+  var base = sinFeat(op.titulo).replace(/[\(\[][^\)\]]*[\)\]]/g, ' ');
+  var pt = palabrasDe(base), todo = palabrasDe(op.titulo + ' ' + op.artista);
+  if(!pt.length) pt = palabrasDe(op.titulo);
+  var cT = parteDentro(pt, pal), cA = 0;
+  String(op.artista).split(/\s*(?:,|&| x | y | feat\.? | ft\.? | con )\s*/i).forEach(function(a){ cA = Math.max(cA, parteDentro(palabrasDe(a), pal)); });
+  var cob = parteDentro(pal, todo), n = cT * 0.45 + cA * 0.3 + cob * 0.25;
+  var raro = OTRAS.filter(function(o){ return (todo.indexOf(o) >= 0) !== (pal.indexOf(o) >= 0); }).length;
+  n -= Math.min(0.3, raro * 0.12);
+  var d = dur && op.dur ? Math.abs(dur - op.dur) : null;
+  if(d !== null) n += d <= 4 ? 0.08 : d > 45 ? -0.1 : 0;
+  if(op.varios) n -= 0.03;
+  op.nota = n;
+  op.nivel = cT === 1 && cA === 1 && cob >= 0.6 && !raro ? 2 : (cT === 1 && !raro && d !== null && d <= 4 && cob >= 0.8) ? 1 : 0;
+  return op;
+}
+async function opcionesFicha(texto, pal, dur){
+  texto = limpiaBusqueda(texto).replace(/\b(feat|ft|featuring)\b\.?/gi, ' ').replace(/\s+-\s+/g, ' ').replace(/\s+/g, ' ').trim();
+  if(!texto) return [];
+  var L = [], fallo = null;
+  try{
+    var d = await traerConLimite('https://itunes.apple.com/search?term=' + encodeURIComponent(texto) + '&entity=song&limit=20&country=' + paisIni(), 9000);
+    L = ((d && d.results) || []).filter(function(x){ return x.trackName && x.artistName; }).map(function(x){
+      return {de:'Apple Music', titulo:sinFeat(x.trackName), artista:x.artistName, album:sinFeat(String(x.collectionName || '').replace(/ - (Single|EP)$/i, '')),
+        genero:normGenero(x.primaryGenreName), anio:String(x.releaseDate || '').slice(0, 4), varios:!!x.collectionArtistName,
+        img:String(x.artworkUrl100 || '').replace('100x100bb', '600x600bb'), mini:x.artworkUrl100 || '', dur:(x.trackTimeMillis || 0) / 1000}; });
+  }catch(err){ fallo = err; anotar('ficha', err.message); }
+  L = L.map(function(o){ return notaFicha(o, pal, dur); });
+  // Apple no la tiene (o no contesta): se pregunta también a Deezer.
+  if(!L.some(function(o){ return o.nivel; })) try{
+    var z = await jsonp('https://api.deezer.com/search?q=' + encodeURIComponent(texto) + '&limit=20', 9000);
+    L = L.concat(((z && z.data) || []).filter(function(x){ return x.title && x.artist; }).map(function(x){
+      var al = x.album || {};
+      return {de:'Deezer', titulo:sinFeat(x.title), artista:x.artist.name, album:sinFeat(String(al.title || '').replace(/ - (Single|EP)$/i, '')), genero:'', anio:'',
+        img:al.cover_big || al.cover_medium || '', mini:al.cover_small || al.cover_medium || '', dur:x.duration || 0, dz:al.id}; }).map(function(o){ return notaFicha(o, pal, dur); }));
+  }catch(err2){ if(fallo) throw err2; }
+  var vistas = {};
+  return L.sort(function(a, b){ return (b.nivel - a.nivel) || (b.nota - a.nota); })
+    .filter(function(o){ var k = palabrasDe(o.titulo + ' ' + o.artista).join(' '); if(vistas[k] || o.nota < 0.6) return false; vistas[k] = 1; return true; }).slice(0, 5);
+}
+/* Deezer no manda el género ni el año en la búsqueda: se piden con el disco. */
+async function completarOpcion(o){
+  if(!o || !o.dz || o.genero) return o;
+  try{
+    var al = await jsonp('https://api.deezer.com/album/' + o.dz, 8000);
+    o.genero = normGenero((((al.genres || {}).data || [])[0] || {}).name); o.anio = String(al.release_date || '').slice(0, 4);
+  }catch(_){}
+  return o;
+}
+function duracionFichero(f){
+  return new Promise(function(ok){
+    var u = URL.createObjectURL(f), a = document.createElement('audio'), t = setTimeout(function(){ fin(0); }, 2500);
+    function fin(d){ clearTimeout(t); a.onloadedmetadata = a.onerror = null; a.removeAttribute('src'); try{ a.load(); }catch(_){} URL.revokeObjectURL(u); ok(isFinite(d) ? d : 0); }
+    a.preload = 'metadata'; a.muted = true; a.onloadedmetadata = function(){ fin(a.duration); }; a.onerror = function(){ fin(0); };
+    a.src = u;
+  });
+}
+function abrirFichas(lista){
+  if(!lista || !lista.length) return;
+  if(lista.length > 10){ toast('Son muchas para revisarlas una a una: entran directas.', null, 3500); anadirFicheros(lista); return; }
+  siguienteFicha({lista:lista, i:0, hechas:0});
+}
+async function siguienteFicha(F){
+  FICHA = null;                                            // cerrar la anterior no cuenta como «no añadirla»
+  if(F.i >= F.lista.length){
+    cerrarHoja();
+    if(F.hechas){ try{ localStorage.removeItem('mm_yt_copiado'); }catch(_){} $('web-cop').style.display = 'none'; }
+    if(F.hechas) toast((F.hechas === 1 ? 'Guardada en tu música.' : F.hechas + ' guardadas en tu música.') + ' Ya puedes borrar el archivo de Descargas.', 'bueno', 6000);
+    return;
+  }
+  FICHA = F; F.f = F.lista[F.i]; F.ops = []; F.op = null; F.img = ''; F.blob = null; F.estado = 'buscando';
+  pintarFicha({titulo:limpiarDescarga(F.f.name), artista:'', album:'', genero:''});
+  try{
+    var buf = await F.f.arrayBuffer(), e = etiquetas(buf, '');
+    F.cal = calidad(buf, F.f.type || F.f.name); buf = null;
+    F.dur = await duracionFichero(F.f) || (F.cal && F.cal.kbps ? F.f.size * 8 / F.cal.kbps / 1000 : 0);
+    if(FICHA !== F) return;
+    var limpio = limpiarDescarga(F.f.name), trae = e.titulo !== 'Sin título', par = limpio.split(/\s+-\s+/);
+    var d = {titulo:'', artista:'', album:e.album === 'Sin álbum' ? '' : e.album, genero:normGenero(e.genero), anio:e.anio};
+    d.titulo = trae ? limpiarDescarga(e.titulo) : par.length > 1 ? par.slice(1).join(' - ') : limpio;
+    d.artista = e.artista !== 'Artista desconocido' ? e.artista : par.length > 1 ? par[0] : '';
+    if(trae && !/ - /.test(limpio) && / - /.test(d.titulo) && e.artista === 'Artista desconocido'){ par = d.titulo.split(/\s+-\s+/); d.artista = par[0]; d.titulo = par.slice(1).join(' - '); }
+    if(e.caratula) F.blob = e.caratula;
+    // ¿es el vídeo del enlace que se copió hace poco? Su canal dice quién canta.
+    var y = ytCopiado(24), pal = palabrasDe(d.titulo + ' ' + d.artista), canal = '';
+    if(y && y.titulo && parteDentro(pal, palabrasDe(y.titulo)) >= 0.7)
+      canal = String(y.canal || '').replace(/\s*-\s*Topic$|VEVO$|\b(official|oficial|tv|music|channel)\b/gi, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+    var pista = d.artista || canal;
+    F.ops = await opcionesFicha(d.titulo + ' ' + pista, palabrasDe(d.titulo + ' ' + pista), F.dur);
+    if(FICHA !== F) return;
+    var o = F.ops[0];
+    if(o && o.nivel){ F.estado = o.nivel === 2 ? 'segura' : 'quiza'; await ponerOpcion(F, o); return; }
+    if(!d.artista && canal) d.artista = canal;
+    F.estado = F.ops.length ? 'duda' : 'nada';
+    if(FICHA === F) pintarFicha(d);
+  }catch(err){
+    anotar('ficha', err && err.message, F.f && F.f.name);
+    if(FICHA !== F) return;
+    F.estado = navigator.onLine ? 'nada' : 'sinred';
+    pintarFicha(d || {titulo:limpiarDescarga(F.f.name), artista:'', album:'', genero:''});
+  }
+}
+async function ponerOpcion(F, o){
+  await completarOpcion(o);
+  if(FICHA !== F) return;
+  F.op = o; F.img = o.img; F.blob = null;
+  pintarFicha({titulo:o.titulo, artista:o.artista, album:o.album, genero:o.genero, anio:o.anio});
+}
+function leerFicha(){
+  var v = function(id){ var e = $(id); return e ? e.value.trim() : ''; };
+  return {titulo:v('fi-t'), artista:v('fi-a'), album:v('fi-al'), genero:v('fi-g'), anio:(FICHA && FICHA.d && FICHA.d.anio) || ''};
+}
+function pintarFicha(d){
+  var F = FICHA; if(!F) return;
+  F.d = d;
+  var EST = {buscando:['Buscando los datos…', 'Un momento.'], segura:['✓ Encontrada en ' + (F.op ? F.op.de : ''), 'Revísala y guarda.'],
+    quiza:['Creo que es esta', 'El nombre y la duración encajan. Compruébala.'], elegida:['Datos puestos', 'Revísala y guarda.'],
+    duda:['No estoy seguro', 'Mira si es alguna de las de abajo o escríbela tú.'], nada:['No la encuentro', 'Escribe el título y el cantante.'],
+    sinred:['Sin internet', 'Escribe los datos tú. La carátula se busca luego.']}[F.estado];
+  var gen = {}; GENEROS_REGLAS.forEach(function(g){ gen[g[1]] = 1; }); CANCIONES.forEach(function(c){ var g = normGenero(c.genero); if(g) gen[g] = 1; });
+  if(d.genero) gen[d.genero] = 1;
+  var opg = '<option value="">Sin clasificar</option>' + Object.keys(gen).sort(function(a, b){ return a.localeCompare(b, 'es'); }).map(function(g){
+    return '<option' + (g === d.genero ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('');
+  var foto = F.img || (F.blob ? (F.blobU = F.blobU || URL.createObjectURL(F.blob)) : '');
+  var otras = F.ops.filter(function(o){ return o !== F.op; });
+  abrirHoja('<h4>' + (F.estado === 'buscando' ? 'Canción descargada' : 'Revisa la canción') + '</h4>' +
+    '<div class="sub">' + (F.lista.length > 1 ? (F.i + 1) + ' de ' + F.lista.length + ' · ' : '') + esc(F.f.name) + '</div>' +
+    '<div class="fi-cab"><span class="art" style="background:' + tono(d.titulo || 'x') + '">' + (foto ? '<img src="' + esc(foto) + '" alt="">' : '🎵') + '</span>' +
+      '<span class="fi-est"><b>' + esc(EST[0]) + '</b>' + esc(EST[1]) + '</span></div>' +
+    (F.estado === 'buscando' ? '<button class="btn" data-cerrar-hoja="1">Cancelar</button>' :
+    '<label class="fi-c">Título<input id="fi-t" value="' + esc(d.titulo) + '" autocomplete="off" autocorrect="off" enterkeyhint="done"></label>' +
+    '<label class="fi-c">Cantante<input id="fi-a" value="' + esc(d.artista) + '" autocomplete="off" autocorrect="off" enterkeyhint="done"></label>' +
+    '<label class="fi-c">Álbum<input id="fi-al" value="' + esc(d.album) + '" autocomplete="off" autocorrect="off" enterkeyhint="done"></label>' +
+    '<div class="fi-dos' + (LISTAS.length ? '' : ' una') + '"><label class="fi-c">Categoría<select id="fi-g">' + opg + '</select></label>' +
+    (LISTAS.length ? '<label class="fi-c">Meter en la lista<select id="fi-l"><option value="">Ninguna</option>' + LISTAS.map(function(l){
+      return '<option value="' + esc(l.id) + '"' + (F.ult === l.id ? ' selected' : '') + '>' + esc(l.nombre) + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
+    '<div id="fi-ya"></div>' +
+    '<button class="btn solido" id="fi-ok">✓&nbsp; Guardar en mi música</button>' +
+    '<button class="btn" id="fi-re">🔎&nbsp; Buscar con estos datos</button>' +
+    (otras.length ? '<div class="shelf-t" style="margin-top:18px">' + (F.op ? '¿No es esta?' : '¿Es alguna de estas?') + '</div>' + otras.map(function(o){
+      return '<div class="row" data-fi-op="' + F.ops.indexOf(o) + '"><span class="art" style="background:' + tono(o.titulo) + '">' + (o.mini ? '<img src="' + esc(o.mini) + '" alt="">' : '🎵') + '</span>' +
+        '<span class="r-x"><span class="r-t">' + esc(o.titulo) + '</span><span class="r-s"><span class="enc">' + esc(o.artista + (o.dur ? ' · ' + tiempo(o.dur) : '')) + '</span></span></span></div>'; }).join('') : '') +
+    '<button class="btn" id="fi-no">✕&nbsp; No añadirla</button>'));
+  if(F.estado !== 'buscando') $('toast').innerHTML = '';                 // que ningún aviso tape «Guardar»
+  avisoYaTengo();
+}
+/* Si ya está esa canción, guardar cambia su audio: se avisa y se dice la calidad de las dos. */
+function avisoYaTengo(){
+  var b = $('fi-ya'); if(!b || !FICHA) return;
+  var d = leerFicha(), v = mismaCancion(d);
+  $('fi-ok').innerHTML = v ? '✓&nbsp; Cambiar la mía por esta' : '✓&nbsp; Guardar en mi música';
+  var q = function(c){ return c && c.kbps ? c.kbps + ' kbps' : 'calidad desconocida'; };
+  b.innerHTML = v ? '<div class="fi-av"><b>Esta ya la tienes</b> (' + esc(q(v.cal)) + '). La nueva es de ' + esc(q(FICHA.cal)) +
+    '. Si la cambias, conserva el ❤️ y las listas. Si no, toca «No añadirla».</div>' : '';
+}
+async function traerImagen(u){
+  try{
+    var ct = new AbortController(), t = setTimeout(function(){ ct.abort(); }, 8000), r = await fetch(u, {mode:'cors', credentials:'omit', signal:ct.signal});
+    clearTimeout(t); if(!r.ok) return null;
+    var b = await r.blob(); return /^image\//.test(b.type) && b.size > 500 ? b : null;
+  }catch(_){ return null; }
+}
+async function guardarFicha(){
+  var F = FICHA; if(!F || F.guardando) return;
+  var d = leerFicha(), lis = $('fi-l') ? $('fi-l').value : '';
+  if(!d.titulo){ toast('Ponle un título.', 'malo', 2500); $('fi-t').focus(); return; }
+  F.guardando = true; $('fi-ok').disabled = true; $('fi-ok').textContent = 'Guardando…';
+  var foto = F.img ? await traerImagen(F.img) : F.blob;          // dentro de la canción: se ve también sin internet
+  var m = {titulo:d.titulo, artista:d.artista || 'Artista desconocido', album:d.album || 'Sin álbum', genero:d.genero || 'Sin género', anio:d.anio, caratula:foto || null};
+  if(F.img && !foto){ PORTADAS[clavePortada(m)] = F.img; try{ localStorage.setItem('mm_portadas2', JSON.stringify(PORTADAS)); }catch(_){} }
+  var ids = await anadirFicheros([F.f], [m]) || [];
+  F.guardando = false;
+  if(!ids.length){ if(FICHA === F){ $('fi-ok').disabled = false; avisoYaTengo(); } return; }      // el motivo ya salió en el aviso
+  F.hechas++; F.ult = lis;
+  if(lis) for(var i=0;i<LISTAS.length;i++) if(LISTAS[i].id === lis){
+    var l = LISTAS[i]; l.canciones = l.canciones || [];
+    if(l.canciones.indexOf(ids[0]) < 0){ l.canciones.push(ids[0]); await guardar('listas', l); }
+  }
+  soltarFotoFicha(F); F.i++; siguienteFicha(F);
+}
+function soltarFotoFicha(F){ if(F.blobU){ URL.revokeObjectURL(F.blobU); F.blobU = ''; } }
+/* Cerrar la hoja (tocar fuera, bajarla con el dedo) = dejarlo. Se dice, para que no parezca guardada. */
+function fichaCerrada(){
+  var F = FICHA; if(!F || F.guardando) return;
+  FICHA = null; soltarFotoFicha(F);
+  var q = F.lista.length - F.i;
+  toast((q === 1 ? 'No se ha añadido la canción.' : 'Quedan ' + q + ' sin añadir.') + (F.hechas ? ' Las de antes sí están guardadas.' : ''), null, 3500);
+}
+document.addEventListener('click', async function(ev){
+  var t = ev.target, el, F = FICHA; if(!F || !t.closest) return;
+  if(t.closest('#fi-ok')) guardarFicha();
+  else if(t.closest('#fi-no')){ soltarFotoFicha(F); F.i++; siguienteFicha(F); }
+  else if((el = t.closest('[data-fi-op]'))){ F.estado = 'elegida'; ponerOpcion(F, F.ops[+el.dataset.fiOp]); }
+  else if(t.closest('#fi-re')){
+    var d = leerFicha(); if(!d.titulo) return;
+    $('fi-re').textContent = 'Buscando…';
+    try{ F.ops = await opcionesFicha(d.titulo + ' ' + d.artista, palabrasDe(d.titulo + ' ' + d.artista), F.dur); }
+    catch(_){ toast('No se pudo buscar ahora mismo.', 'malo', 3000); }
+    if(FICHA !== F) return;
+    F.op = null;
+    if(F.ops[0] && F.ops[0].nivel){ F.estado = F.ops[0].nivel === 2 ? 'segura' : 'quiza'; ponerOpcion(F, F.ops[0]); }
+    else{ F.estado = F.ops.length ? 'duda' : 'nada'; pintarFicha(d); }
+  }
+});
+document.addEventListener('input', function(ev){ if(FICHA && /^fi-[ta]$/.test(ev.target.id || '')) avisoYaTengo(); });
 /* fin pestaña «Descargar» */
 
 arrancar();

@@ -22,6 +22,13 @@
 - Informes del 11/10 de los dos móviles con la 2.5: sin fallos nuevos. La 2.6
   solo apunta `orden de iOS: ▶/pausa/parar` en la línea de tiempo.
 
+- **v2.35 (20/12/2026) — aspecto nuevo.** Pidió algo más moderno, bonito y llamativo pero simple. Todo en un bloque al final del
+  `<style>` («Aspecto v2.35»): sin marcos, un solo botón en degradado por pantalla (`--marca`), lo elegido en claro, y todos los
+  colores salen del tema (antes «Color» dejaba botones morados). Inicio: saludo + nombre y la tarjeta «Toda mi música» con
+  las carátulas propias (`tarjetaTodo`). Fuera «Buscar cualquier emisora del mundo» (solo llevaba a la casilla de arriba).
+  Se mantiene lo cerrado: neón morado/rosa por defecto y la barra de abajo.
+  Además: «Varios» ya no cuenta como cantante, y `subirInforme()` apunta la copia como hecha al terminar (antes al empezar: si la
+  app se recargaba al actualizarse, la copia se perdía y no se repetía en 3 h; pasó en el iPhone de Emmanuel el 20/12).
 - **v2.34 (20/12/2026) — avisos de canciones nuevas (notificaciones de verdad).** Solo emmanuel y elibel; tarjeta «Avisos de
   canciones nuevas» en Ajustes (`tarjetaAvisos`, `activarAvisos`, `subirAvisos`, `repasarAvisos`). Los manda el PC de casa:
   `..\MiCasa\musica.py`, un hilo de `casa.py`, con el `push.py` y la clave VAPID de Mi Casa (`VAPID_PUB` es la misma).

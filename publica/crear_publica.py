@@ -85,7 +85,6 @@ s = s.replace('la <b>música de la tablet</b>', 'la <b>música de tu móvil</b>'
 cambiar_re(r"var PERSONAS = \{.*?\n\};",
            "var PERSONAS = {\n  yo:{n:'Mi música', corto:'', ini:'♪', sexo:'', g:'linear-gradient(135deg,#a970ff,#ff5fa6)', c:'#a970ff'}\n};")
 cambiar("esc(p.corto.charAt(0))", "esc(p.ini || p.corto.charAt(0))")
-cambiar("esc(saludoHora() + ', ' + PERSONAS[yo].corto)", "esc(saludoHora())")
 cambiar("canciones de ' + PERSONAS[yo].corto + ' de este teléfono.'", "canciones de este teléfono.'")
 cambiar("Son tuyas: Elibel tiene las suyas.", "Son solo tuyas: se guardan en este iPhone.")
 cambiar("if(!yo) yo = localStorage.getItem('mm_perfil') || 'emmanuel';", "if(!yo) yo = 'yo';")

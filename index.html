@@ -636,6 +636,148 @@ body.coche #coche-salir{display:block}
 .opc[data-cerrar-hoja] .em{display:none}
 .opc[data-cerrar-hoja] .tx{flex:0 0 auto;text-align:center}
 .btn{border-style:solid;border-color:rgba(107,90,156,.55)}
+/* ═════════ Aspecto v2.35 ═════════════════════════════════════════
+   Antes todo llevaba un marco morado (botones, tarjetas, pestañas, campos) y nada destacaba. Ahora:
+   - sin marcos: lo que se toca se distingue por su fondo;
+   - UNA cosa llamativa por pantalla: el botón principal, en degradado (--marca);
+   - lo elegido va en claro; lo secundario, en gris morado;
+   - todo sale de los colores del tema, así que «Color» de Ajustes cambia la app entera. */
+:root{
+  --marca:linear-gradient(120deg,var(--purple),var(--pink)); --tinta:#130d20;
+  --s1:color-mix(in srgb,var(--card) 88%,var(--bg)); --s2:color-mix(in srgb,var(--card2) 92%,#fff 2%);
+  --velo:color-mix(in srgb,var(--purple) 18%,transparent); --luz:color-mix(in srgb,var(--purple) 38%,transparent);
+}
+button,.row,.tile,.gear,.opc,.col,.chipauto{transition:transform .13s ease-out,background-color .15s}
+.btn:active,.tab:active,.sg:active,.sel-b:active,.pill:active,.tile:active,.gear:active,.opc:active,.chipauto:active,.todo:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* cabecera */
+#v-inicio .sal{font-size:calc(14.5px * var(--esc));font-weight:500;color:var(--muted);margin:0 0 1px}
+.sal-v{font-size:11px;font-weight:400;color:var(--dim);margin-left:4px}
+.vhead h2{font-size:calc(29px * var(--esc));letter-spacing:-.03em}
+.gear{border:0;background:var(--s2);color:var(--muted)}
+.shelf-t{font-size:calc(19px * var(--esc));font-weight:700;letter-spacing:-.02em;margin:30px 0 13px}
+.shelf-t > .ic{display:none}
+.vermas{font-weight:600;letter-spacing:0}
+.city{font-size:calc(15.5px * var(--esc));letter-spacing:-.01em;text-transform:none;color:var(--ink);margin:24px 0 8px}
+
+/* la tarjeta grande de Inicio */
+.todo{position:relative;display:block;width:100%;height:168px;margin:8px 0 14px;padding:0;border:0;border-radius:28px;overflow:hidden;cursor:pointer;
+  text-align:left;color:var(--tinta);background:var(--marca);box-shadow:0 16px 36px -14px var(--luz)}
+.todo-f{position:absolute;top:0;bottom:0;right:0;width:62%}
+.todo-f img{position:absolute;top:22px;right:calc(var(--n) * 50px - 22px);width:132px;height:132px;object-fit:cover;border-radius:16px;
+  transform:rotate(calc(11deg - var(--n) * 10deg)) translateY(calc(var(--n) * 5px));box-shadow:-8px 10px 22px rgba(20,6,34,.42)}
+.todo-f img:nth-child(1){--n:0;z-index:3}.todo-f img:nth-child(2){--n:1;z-index:2}.todo-f img:nth-child(3){--n:2;z-index:1}
+.todo-x{position:absolute;z-index:6;left:20px;top:18px;bottom:18px;width:41%;display:flex;flex-direction:column;justify-content:space-between}
+.todo-x b{font-family:var(--font-d);font-weight:700;font-size:calc(25px * min(var(--esc),1.2));line-height:1.06;letter-spacing:-.04em}
+.todo-x small{font-size:calc(13px * min(var(--esc),1.25));font-weight:500;line-height:1.3}
+.todo-p{position:absolute;z-index:6;right:16px;bottom:16px;width:58px;height:58px;padding:16px;border-radius:50%;background:var(--tinta);color:#fff;display:grid;place-items:center;
+  box-shadow:0 6px 18px rgba(20,6,34,.45)}
+@media (min-width:700px){.todo{max-width:560px}}
+.chips{gap:9px;padding-bottom:0}
+.chipauto{min-height:46px;padding:0 17px 0 13px;gap:8px;border:0;border-radius:15px;background:var(--s2);font-size:calc(14.5px * var(--esc))}
+.chipauto .ci{display:grid;place-items:center;font-size:19px;line-height:1;color:var(--purple)}
+.rutina{border:0;border-radius:22px;background:var(--s2);color:var(--ink)}
+.rutina .rk{text-transform:none;letter-spacing:0;font-size:calc(12.5px * var(--esc))}
+.rutina .rp{background:var(--marca);color:var(--tinta)}
+
+/* carátulas y filas */
+.tile{width:142px}
+.tile .art{width:142px;height:142px;border-radius:18px;box-shadow:0 10px 22px -12px rgba(0,0,0,.75)}
+.tile .t{font-size:calc(14px * var(--esc));font-weight:600;margin-top:10px}
+.tile .s{font-size:calc(12.5px * var(--esc))}
+.row{padding:9px 0;gap:14px;border-radius:16px}
+.row .art{width:56px;height:56px;border-radius:14px}
+.row:active{background:var(--velo)}
+.r-t{font-weight:600}
+.cal{border:0;background:var(--s2);border-radius:7px;padding:2px 7px}
+
+/* pestañas: una sola pieza; lo elegido, en claro */
+.tab{border:0;background:var(--s2);color:var(--muted);border-radius:15px;font-weight:600}
+.tab.on{background:var(--ink);color:var(--tinta)}
+.tabs.fijas{gap:4px;padding:4px;border-radius:19px;background:var(--s1)}
+.tabs.fijas .tab{background:transparent;min-height:44px}
+.tabs.fijas .tab.on{background:var(--ink)}
+.tab.on .ic{color:inherit}
+.seg{gap:7px}
+.sg{border:0;background:transparent;color:var(--muted);font-weight:600;border-radius:13px}
+.sg.on{background:var(--velo);color:var(--ink)}
+
+/* campos */
+.campo,.busca .campo{border:0;background:var(--s2);border-radius:18px}
+.busca .campo{min-height:54px;padding-left:calc(30px + 22px * var(--esc))}
+.busca .lupa{left:19px}
+.campo:focus{box-shadow:0 0 0 2px var(--purple)}
+
+/* botones: principal en degradado, los demás lisos */
+.btn{border:0;border-radius:18px;min-height:54px;background:var(--s2);color:var(--ink);font-weight:600;margin-top:12px}
+.btn.suave{border:0;background:var(--velo)}
+.btn.solido,.sel-b.solido{border:0;background:var(--marca);color:var(--tinta);font-weight:700;box-shadow:0 10px 24px -12px var(--luz)}
+.sel-b{border:0;border-radius:16px;min-height:50px;background:var(--s2)}
+#b-aleatorio.sel-b{background:var(--s2);color:var(--ink);box-shadow:none}
+.pill{border:0;background:var(--s2);padding:11px 19px}
+.pill.on{background:var(--ink);color:var(--tinta)}
+.pill.on .ic{color:inherit}
+.avi-c{border:0}
+
+/* tarjetas de Ajustes */
+.card{border:0;border-radius:22px;background:var(--s1)}
+.card h3{text-transform:none;letter-spacing:-.01em;font-size:calc(15.5px * var(--esc));color:var(--ink)}
+.card h3 .ic{box-sizing:border-box;width:36px;height:36px;padding:8px;margin:-6px 4px -6px -4px;border-radius:12px;background:var(--velo);color:var(--purple)}
+.card.plegable > h3{padding:17px 18px}
+.card.plegable > h3::after{color:var(--dim)}
+.kv{border-bottom-color:color-mix(in srgb,var(--line) 26%,transparent)}
+.col{border-radius:16px}
+.sw.on{background:var(--marca)}
+.av-cam{background:var(--marca);color:var(--tinta)}
+
+/* avisos: sin raya al lado */
+.toast{border:0;border-radius:18px;padding:14px 18px;background:color-mix(in srgb,var(--card2) 97%,#fff 3%);box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.toast.malo{background:color-mix(in srgb,var(--red) 24%,var(--card))}
+.note,.avisoi,.web-cop,.fi-av{border:0;border-radius:18px;background:var(--s1);padding:14px 16px}
+.note.malo,.avisoi.malo,.fi-av{background:color-mix(in srgb,var(--red) 17%,var(--card))}
+.web-cop{background:var(--velo)}
+.toast-ir{background:var(--marca);color:var(--tinta);border-radius:14px}
+
+/* reproductor pequeño */
+#mini{border:0;border-radius:20px;padding:9px 12px 12px 9px;background:color-mix(in srgb,var(--card2) 95%,transparent);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+#mini .art{width:46px;height:46px;border-radius:13px}
+#mini .r-t{font-size:calc(14px * var(--esc))}
+#mini .m-botones{gap:2px}
+.ctrl{background:transparent}
+#mini .pp{width:42px;height:42px;padding:10px;margin:0 3px}
+.pp,.ctrls .big{background:var(--marca);color:var(--tinta)}
+#mini .prog{left:14px;right:14px;bottom:5px;height:3px}
+#mini .prog i{background:var(--marca)}
+
+/* sonando ahora */
+.now-top,.now-top > span{text-transform:none!important;letter-spacing:0!important}
+#n-art{border-radius:26px}
+.ctrls .big{box-shadow:0 12px 30px -8px var(--luz)}
+.ctrls .sm.on{color:var(--pink);background:color-mix(in srgb,var(--pink) 16%,transparent)}
+.ctrls .big.suena{animation:none}
+.seek::before{background:color-mix(in srgb,var(--purple) 24%,transparent)}
+.seek i{background:var(--marca);box-shadow:none}
+#coche-salir{border:0}
+.cola h4{text-transform:none;letter-spacing:0;font-size:calc(15px * var(--esc));color:var(--ink)}
+
+/* hojas */
+#hoja .caja{border-top:0;background:color-mix(in srgb,var(--card) 92%,var(--bg))}
+.opc{border:0;border-radius:18px;background:var(--s2);min-height:58px}
+.opc .em{background:var(--velo)}
+.fi-c input,.fi-c select{border:0;background-color:var(--s2);border-radius:16px}
+.fi-c input:focus,.fi-c select:focus{box-shadow:0 0 0 2px var(--purple)}
+.opc[data-cerrar-hoja]{background:transparent}
+
+/* barra de abajo: lo elegido, con su mancha de color */
+#barra{border-top:0;background:color-mix(in srgb,var(--bg2) 94%,transparent)}
+#barra::after{background:var(--bg2)}
+#barra button{gap:3px}
+#barra button .i{padding:3px 15px;border-radius:16px;transition:background-color .18s}
+#barra button .i svg{width:25px;height:25px}
+#barra button.on{color:var(--ink)}
+#barra button.on .i{background:var(--velo);color:var(--purple)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -660,7 +802,7 @@ body.coche #coche-salir{display:block}
   <!-- Inicio -->
   <div class="view" id="v-inicio">
     <div class="vhead">
-      <div><div class="sal" id="saludo"></div><h2>Inicio</h2></div>
+      <div><div class="sal" id="saludo"></div><h2 id="ini-nombre">Inicio</h2></div>
       <div class="gear" data-ir="ajustes">⚙️</div>
     </div>
     <div id="inicio-cuerpo"></div>
@@ -713,7 +855,7 @@ body.coche #coche-salir{display:block}
 
   <!-- Sonando ahora -->
   <div id="now">
-    <div class="now-top"><button type="button" id="now-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"><path d="M5 9l7 7 7-7"/></svg></button><span style="letter-spacing:.14em;font-size:calc(11px * var(--esc));cursor:default">SONANDO AHORA</span><span style="display:flex;gap:10px;align-items:center"><button type="button" id="b-dormir" aria-label="Temporizador para dormir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><i></i></button><span id="now-mas">⋯</span><span id="now-fav"><svg class="cor" viewBox="0 0 24 24" width="26" height="26"><path d="M12 20.5s-7.4-4.5-9.4-9.1C1.1 8 3.2 4.6 6.6 4.6c2 0 3.5 1.1 5.4 3.1 1.9-2 3.4-3.1 5.4-3.1 3.4 0 5.5 3.4 4 6.8-2 4.6-9.4 9.1-9.4 9.1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span></span></div>
+    <div class="now-top"><button type="button" id="now-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"><path d="M5 9l7 7 7-7"/></svg></button><span style="letter-spacing:.14em;font-size:calc(11px * var(--esc));cursor:default">Sonando ahora</span><span style="display:flex;gap:10px;align-items:center"><button type="button" id="b-dormir" aria-label="Temporizador para dormir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><i></i></button><span id="now-mas">⋯</span><span id="now-fav"><svg class="cor" viewBox="0 0 24 24" width="26" height="26"><path d="M12 20.5s-7.4-4.5-9.4-9.1C1.1 8 3.2 4.6 6.6 4.6c2 0 3.5 1.1 5.4 3.1 1.9-2 3.4-3.1 5.4-3.1 3.4 0 5.5 3.4 4 6.8-2 4.6-9.4 9.1-9.4 9.1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span></span></div>
     <div class="art" id="n-art"></div>
     <h3 id="n-t">—</h3>
     <div id="n-s">—</div>
@@ -787,7 +929,7 @@ body.coche #coche-salir{display:block}
    MI MÚSICA — Familia Díaz González · Creador: Emmanuel Díaz
    Una sola página. Todo lo tuyo se guarda en este teléfono.
    ═══════════════════════════════════════════════════════════════════ */
-var APP_VERSION = '2.34';
+var APP_VERSION = '2.35';
 var ES_ANDROID = /Android/i.test(navigator.userAgent);   // tablets de los niños
 
 /* ─── Iconos propios en vez de emojis (v2.4) ─────────────────────────
@@ -3870,12 +4012,23 @@ async function tocarAuto(id){
   pintarVista();
 }
 var IC_MEZCLA = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="url(#gmz)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="gmz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a970ff"/><stop offset="1" stop-color="#ff5fa6"/></linearGradient></defs><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>';
+/* v2.35: un toque y suena toda tu música. Las carátulas son las de tus canciones, en abanico como discos. */
+function tarjetaTodo(l){
+  var vistas = {}, fotos = [];
+  CANCIONES.slice().sort(function(a, b){ return (b.anadida||0) - (a.anadida||0) || (a.id < b.id ? -1 : 1); }).forEach(function(c){
+    var u = fotos.length < 3 && !c.falta && !esMezcla(c) ? (urlCaratula(c) || portadaDe(c)) : '';
+    if(u && !vistas[u]){ vistas[u] = 1; fotos.push(u); } });
+  return '<button class="todo" data-auto="'+esc(l.id)+'"><span class="todo-f" aria-hidden="true">' +
+    fotos.map(function(u){ return '<img src="'+esc(u)+'" alt="" onerror="this.remove()">'; }).join('') + '</span>' +
+    '<span class="todo-x"><b>'+esc(l.nombre)+'</b><small>'+l.ids.length+(l.ids.length === 1 ? ' canción' : ' canciones, mezcladas')+'</small></span>' +
+    '<span class="todo-p">'+IC_PLAY+'</span></button>';
+}
 function chipsAuto(){
   var A = listasAuto();
   if(!A.length) return '';
-  return '<div class="hscroll" style="margin-top:6px;margin-bottom:6px">' + A.map(function(l, i){
-    var ico = l.id === 'auto_todo' ? IC_MEZCLA : '<span style="font-size:22px;line-height:1">'+l.icono+'</span>';
-    return '<button class="chipauto'+(i === 0 ? ' principal' : '')+'" data-auto="'+esc(l.id)+'">'+ico+'<span>'+esc(l.nombre)+'</span></button>'; }).join('') + '</div>';
+  var todo = A[0].id === 'auto_todo' ? A.shift() : null;
+  return (todo ? tarjetaTodo(todo) : '') + (A.length ? '<div class="hscroll chips">' + A.map(function(l){
+    return '<button class="chipauto" data-auto="'+esc(l.id)+'"><span class="ci">'+l.icono+'</span><span>'+esc(l.nombre)+'</span></button>'; }).join('') + '</div>' : '');
 }
 /* Rutina: cada vez que algo empieza a sonar de verdad se apunta la hora (radio: la emisora; tu música:
    «mezclada»). «Lo de siempre» propone lo que más días has puesto a esta hora (±75 min), mirando primero
@@ -3962,7 +4115,7 @@ function cantantesSeguidos(){
   var m = {};
   CANCIONES.forEach(function(c){
     var a = String(c.artista || '').split(/,| & | feat\.?| ft\.?| x /i)[0].trim();
-    if(a && a !== 'Artista desconocido') m[a] = (m[a] || 0) + 1; });
+    if(a && !/^(artista desconocido|varios( artistas)?|various( artists?)?|unknown( artist)?)$/i.test(a)) m[a] = (m[a] || 0) + 1; });
   var base = Object.keys(m).sort(function(a, b){ return m[b] - m[a]; }).slice(0, 8);
   var extra = [];
   try{ extra = JSON.parse(localStorage.getItem('mm_sigue_' + yo) || '[]') || []; }catch(_){}
@@ -4073,8 +4226,9 @@ function pintarVistaSuave(){
 }
 function pintarInicio(){
   hidratarIni();
-  var sal = esc(saludoHora() + ', ' + PERSONAS[yo].corto) + ' <span style="opacity:.45;font-size:11px;font-weight:400">· v' + APP_VERSION + '</span>';
+  var sal = esc(saludoHora()) + ' <span class="sal-v">v' + APP_VERSION + '</span>';
   if($('saludo').innerHTML !== sal) $('saludo').innerHTML = sal;
+  $('ini-nombre').textContent = PERSONAS[yo].corto || 'Inicio';
   var C = $('inicio-cuerpo'), h = '';
   GR = {};
   INI.nombres = nombresParaTi();
@@ -4312,8 +4466,7 @@ function pintarBuscar(){
       CIUDADES.forEach(function(c){ if(c[0]===e.ciudad) conocida = true; });
       return !conocida && (!q || (e.nombre+' '+e.genero).toLowerCase().indexOf(q) >= 0); });
     if(otras.length) h += '<div class="city">➕ Tuyas</div>' + otras.map(filaEmisora).join('');
-    var botones =
-      '<button class="btn solido" id="b-buscar-radio">🔎&nbsp; Buscar cualquier emisora del mundo</button>';
+    var botones = '';                    // v2.35: fuera el botón «Buscar cualquier emisora»: solo llevaba a la casilla de arriba
     var propias = h ? '<div class="city">⭐ Tus emisoras guardadas</div>' + h : '';
     // Buscando: los resultados arriba. En reposo: tus emisoras, el botón de buscar,
     // y debajo de todo lo demás (radios de éxitos, estilos, países).
@@ -7608,14 +7761,15 @@ async function aparatoVacio(){
   var f = (await r.json()).fields;
   return !!(f && f.total && +f.total.integerValue > 0);
 }
+var subiendoInf = false;           // v2.35: se apunta como hecha al TERMINAR, no al empezar
 async function subirInforme(forzar){
   try{
     if(!yo || !navigator.onLine || !window.crypto || !crypto.subtle) return;
     var ult = 0; try{ ult = +(localStorage.getItem('mm_informe_nube_' + APP_VERSION) || 0); }catch(_){}
-    if(!forzar && Date.now() - ult < 3 * 36e5) return;
+    if(subiendoInf || (!forzar && Date.now() - ult < 3 * 36e5)) return;
+    subiendoInf = true;
     var vacio = await aparatoVacio();
     if(vacio && !forzar) return;
-    try{ localStorage.setItem('mm_informe_nube_' + APP_VERSION, String(Date.now())); }catch(_){}
     var t = await textoInforme();
     var r = await fetch(INFORME_NUBE + 'musica-informe-' + yo + '?key=' + INFORME_KEY, {
       method:'PATCH', keepalive: t.length < 60000, headers:{'Content-Type':'application/json'},
@@ -7655,9 +7809,10 @@ async function subirInforme(forzar){
           version:{stringValue:APP_VERSION}, fecha:{timestampValue:new Date().toISOString()}}})
       });
       if(!r3.ok) anotar('copia nube', 'HTTP ' + r3.status);
-      else try{ localStorage.setItem('mm_copia_nube_' + yo, String(Date.now())); }catch(_){}
+      else try{ localStorage.setItem('mm_copia_nube_' + yo, String(Date.now())); localStorage.setItem('mm_informe_nube_' + APP_VERSION, String(Date.now())); }catch(_){}
     } else anotar('copia nube', 'demasiado grande: ' + js.length);
   }catch(err){ anotar('informe nube', err && err.message); }
+  finally{ subiendoInf = false; }
 }
 setTimeout(function(){ subirInforme(false); }, 5000);
 document.addEventListener('visibilitychange', function(){ if(document.hidden) subirInforme(false); });

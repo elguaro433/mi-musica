@@ -17,7 +17,7 @@ ORIGEN = os.path.join(RAIZ, 'index.html')
 # Desde el 25/10/2026 la app pública vive en Proyectos\Apps Android\mi-musica (las de la familia no se tocan)
 DESTINO = os.path.join(RAIZ, '..', '..', 'Apps Android', 'mi-musica', 'web', 'index.html')
 NOMBRE = 'Mi Musiquita'         # nombre en la tienda (libre en Google Play el 25/10/2026)
-VERSION_PUBLICA = '1.1'          # la de la tienda: va por su cuenta (1.1 = 02/12/2026, tras «más pruebas» de Google)
+VERSION_PUBLICA = '1.2'          # la de la tienda: va por su cuenta (1.2 = 20/12/2026, aspecto nuevo)
 
 s = io.open(ORIGEN, encoding='utf-8').read()          # traduce CRLF a \n
 

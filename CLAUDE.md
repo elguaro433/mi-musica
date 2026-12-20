@@ -22,6 +22,13 @@
 - Informes del 11/10 de los dos móviles con la 2.5: sin fallos nuevos. La 2.6
   solo apunta `orden de iOS: ▶/pausa/parar` en la línea de tiempo.
 
+- **v2.36 (20/12/2026) — (1) «Descargar» con solo la casilla y los botones.** La web de fuera se pinta a 357 px, se agranda
+  (`--k`) y se recorta desde y=355 (`#web-caja`); al tocar dentro se alarga para ver el progreso. «Pegar otro enlace» la recarga.
+  Si ellos cambian su página el recorte se descoloca: ajustar los 355/143/291 px o usar «Ver la web entera». Comprobado con un
+  vídeo libre (Big Buck Bunny) en Chrome: la descarga sale sola desde el marco; a veces baja M4A en vez de MP3.
+  **(2) «Nuevo en YouTube» en Inicio** (`estanteYT`, `cargarYTNuevo`): últimos vídeos de los canales de sus cantantes. Los busca el
+  PC (`..\MiCasa\musica.py`, RSS oficial de YouTube, cada 2 h) y los deja cifrados con una clave de cada móvil (`claveMovil`) en
+  `appdata/musica-youtube-<persona>`. Solo sale en móviles con los avisos puestos. No usa su cuenta de YouTube.
 - **v2.35 (20/12/2026) — aspecto nuevo.** Pidió algo más moderno, bonito y llamativo pero simple. Todo en un bloque al final del
   `<style>` («Aspecto v2.35»): sin marcos, un solo botón en degradado por pantalla (`--marca`), lo elegido en claro, y todos los
   colores salen del tema (antes «Color» dejaba botones morados). Inicio: saludo + nombre y la tarjeta «Toda mi música» con

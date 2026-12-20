@@ -428,12 +428,22 @@ body.coche #toast{bottom:auto;top:calc(var(--sat) + 62px)}
 .web-nota{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:calc(12.5px * var(--esc));color:var(--muted)}
 .web-nota span{flex:1}
 .web-nota a{flex:0 0 auto;color:var(--purple);font-weight:600;text-decoration:none;padding:10px 0}
-#web-caja{position:relative;flex:1;min-height:320px;border-radius:14px;overflow:hidden;background:rgba(18,14,30,.6)}
-#web-marco{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+/* v2.36: de la web solo se enseña el trozo de la casilla y los botones. Se pinta siempre a 357 px de ancho y se
+   agranda (--k) hasta llenar la caja, así el recorte (de 355 px hacia abajo) cae igual en todos los móviles. */
+#web-caja{position:relative;flex:0 0 auto;height:calc(143px * var(--k,1));border-radius:22px;overflow:hidden;overflow:clip;background:#030303;transition:height .28s ease-out}
+#web-caja:not(.entera){width:100%;max-width:420px}                                  /* en pantallas anchas, del tamaño de un móvil */
+#web-caja.largo{height:calc(291px * var(--k,1))}
+#web-marco{position:absolute;left:0;top:0;width:357px;height:2600px;border:0;display:block;transform-origin:0 0;transform:scale(var(--k,1)) translateY(-355px)}
+#web-caja.entera{flex:1 0 auto;height:max(420px,56vh)}
+#web-caja.entera #web-marco{width:100%;height:100%;transform:none}
+.web-pasos{margin:2px 0 12px;font-size:calc(15px * var(--esc));line-height:1.45;color:var(--ink)}
+.web-pie{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-top:14px;font-size:calc(12.5px * var(--esc));color:var(--dim)}
+.web-pie span{flex:1 1 100%}
+.web-pie button,.web-pie a{border:0;background:none;padding:8px 0;font:600 calc(13px * var(--esc)) var(--font-b);color:var(--purple);text-decoration:none;cursor:pointer}
 #web-aviso{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
   padding:20px;text-align:center;color:var(--muted);font-size:calc(14px * var(--esc))}
 #web-aviso .btn{width:auto;padding-left:22px;padding-right:22px}
-#web-anadir{margin:10px 0 0;flex:0 0 auto}
+#web-anadir,#web-otro{margin:10px 0 0;flex:0 0 auto}
 .web-cop{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:12px;padding:9px 12px;margin:0 0 8px;
   font-size:calc(12.5px * var(--esc));line-height:1.4;color:var(--ink);flex:0 0 auto}
 .toast-ir{pointer-events:auto;display:block;width:100%;margin-top:9px;padding:11px;border:0;border-radius:11px;background:var(--purple);color:#120e1e;
@@ -769,6 +779,11 @@ button,.row,.tile,.gear,.opc,.col,.chipauto{transition:transform .13s ease-out,b
 .fi-c input:focus,.fi-c select:focus{box-shadow:0 0 0 2px var(--purple)}
 .opc[data-cerrar-hoja]{background:transparent}
 
+/* Nuevo en YouTube (v2.36) */
+.tile.vid{width:214px}
+.tile.vid .art{width:214px;height:120px}
+html.nino .tile.vid{width:214px}
+
 /* barra de abajo: lo elegido, con su mancha de color */
 #barra{border-top:0;background:color-mix(in srgb,var(--bg2) 94%,transparent)}
 #barra::after{background:var(--bg2)}
@@ -929,7 +944,7 @@ button,.row,.tile,.gear,.opc,.col,.chipauto{transition:transform .13s ease-out,b
    MI MÚSICA — Familia Díaz González · Creador: Emmanuel Díaz
    Una sola página. Todo lo tuyo se guarda en este teléfono.
    ═══════════════════════════════════════════════════════════════════ */
-var APP_VERSION = '2.35';
+var APP_VERSION = '2.36';
 var ES_ANDROID = /Android/i.test(navigator.userAgent);   // tablets de los niños
 
 /* ─── Iconos propios en vez de emojis (v2.4) ─────────────────────────
@@ -4254,6 +4269,8 @@ function pintarInicio(){
         return '<div class="tile" data-gr="nv|'+i+'">'+cuadroPista(p)+'<div class="t">'+esc(p.titulo)+'</div><div class="s">'+esc(p.artista)+'</div></div>'; }).join('') + '</div>';
   }
 
+  if(typeof estanteYT === 'function') h += estanteYT();
+
   // De qué país quieres los éxitos
   h += '<div class="tabs" style="margin-top:14px">' + PAISES_INI.map(function(p){
     return '<button class="tab'+(p[0] === paisIni() ? ' on' : '')+'" data-pais="'+p[0]+'">'+p[1]+' '+p[2]+'</button>'; }).join('') + '</div>';
@@ -4303,6 +4320,7 @@ function pintarInicio(){
   reconciliar(C, h);
   if(!INI.cargando && !INI.fallo) cargarInicio();
   setTimeout(function(){ cargarNovedades(false); }, 1200);
+  if(typeof cargarYTNuevo === 'function') cargarYTNuevo();
 }
 
 /* Canción entera, nunca un fragmento. Primero se busca en Audius (suena entera
@@ -7314,7 +7332,8 @@ function pintarWeb(){
   $('toast').innerHTML = '';
   var yc = ytCopiado(0.5), cp = $('web-cop');
   cp.style.display = yc ? '' : 'none';
-  cp.innerHTML = yc ? '📋 Copiado: <b>' + esc(yc.titulo || 'tu vídeo') + '</b>. Toca la casilla de la web y elige <b>Pegar</b>.' : '';
+  cp.innerHTML = yc ? '📋 Copiado: <b>' + esc(yc.titulo || 'tu vídeo') + '</b>. Toca la casilla y elige <b>Pegar</b>.' : '';
+  medirWeb();
   if($('web-marco')) return;
   if(!navigator.onLine){ avisoWeb('Sin internet. Esta pestaña lo necesita.', true); return; }
   avisoWeb('Abriendo la web…');
@@ -7326,20 +7345,43 @@ function pintarWeb(){
   var lento = setTimeout(function(){           // 15 s sin cargar: se quita y se ofrece repetir
     f.remove(); avisoWeb('La web no responde.', true);
   }, 15000);
-  f.onload = function(){ clearTimeout(lento); f.style.visibility = ''; $('web-aviso').style.display = 'none'; };
+  f.onload = function(){
+    clearTimeout(lento); f.style.visibility = ''; $('web-aviso').style.display = 'none';
+    clearTimeout(tLargo); tLargo = setTimeout(function(){ webLarga(true); }, 25000);       // por si el móvil no avisa de que se tocó dentro
+  };
   f.src = WEB_DENTRO;
+  webLarga(false);
   $('web-caja').appendChild(f);
 }
+var tLargo = null;
+function medirWeb(){ var w = $('web-caja').clientWidth; if(w) $('web-caja').style.setProperty('--k', (w / 357).toFixed(4)); }
+function webLarga(si){ if($('web-caja')) $('web-caja').classList.toggle('largo', si); }      // al tocar dentro se alarga: ahí salen el progreso y «Download»
+function otraVezWeb(){                         // empezar de nuevo, con la casilla vacía
+  var f = $('web-marco'); clearTimeout(tLargo); if(f) f.remove();
+  pintarWeb();
+}
+window.addEventListener('resize', function(){ if(vistaActual === 'web') medirWeb(); });
+setInterval(function(){ var f = $('web-marco'); if(f && vistaActual === 'web' && document.activeElement === f) webLarga(true); }, 500);
 (function(){
   if(!hayWeb()) return;
   var v = document.createElement('div');
   v.className = 'view'; v.id = 'v-web';
   v.innerHTML = '<div class="vhead"><div><h2>Descargar</h2></div><div class="gear" data-ir="ajustes">⚙️</div></div>' +
-    '<div class="web-nota"><span>Web de fuera. No pongas contraseñas ni instales nada.</span>' +
-    '<a href="' + WEB_DENTRO + '" target="_blank" rel="noopener noreferrer">Abrir aparte</a></div><div class="web-cop" id="web-cop" style="display:none"></div><div id="web-caja"><div id="web-aviso"></div></div>' +
-    '<button class="btn suave" id="web-anadir">➕&nbsp; Añadir el MP3 descargado</button>';
+    '<div class="web-cop" id="web-cop" style="display:none"></div>' +
+    '<div class="web-pasos">Pega el enlace de YouTube y pulsa <b>Convert</b>. Tarda 1 o 2 minutos y el archivo baja solo.</div>' +
+    '<div id="web-caja"><div id="web-aviso"></div></div>' +
+    '<button class="btn" id="web-otro">🔄&nbsp; Pegar otro enlace</button>' +
+    '<button class="btn solido" id="web-anadir">➕&nbsp; Añadir la canción descargada</button>' +
+    '<div class="web-pie"><span>La casilla es de una web de fuera (cnvmp3.dev). No pongas contraseñas ni instales nada.</span>' +
+    '<button type="button" id="web-entera">Ver la web entera</button>' +
+    '<a href="' + WEB_DENTRO + '" target="_blank" rel="noopener noreferrer">Abrir aparte</a></div>';
   v.addEventListener('click', function(ev){
     if(ev.target.closest('#web-otra')) pintarWeb();
+    else if(ev.target.closest('#web-otro')) otraVezWeb();
+    else if(ev.target.closest('#web-entera')){
+      var en = $('web-caja').classList.toggle('entera');
+      $('web-entera').textContent = en ? 'Ver solo la casilla' : 'Ver la web entera';
+    }
     else if(ev.target.closest('#web-anadir')) guiaAnadir(true);   // como «Añadir música», pero pasa por la ficha
   });
   $('v-ajustes').parentNode.insertBefore(v, $('v-ajustes'));
@@ -7621,14 +7663,14 @@ async function suscribirse(){
 /* Sube los datos cifrados. Cada móvil tiene su hueco (moviles.<id>). */
 async function subirAvisos(sub, prueba){
   var a = avisosCfg(), id = a.id || ('m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), j = sub.toJSON(), L = cantantesSeguidos();
-  var t = JSON.stringify({v:1, persona:yo, endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, cantantes:L, prueba:prueba || a.prueba || 0});
+  var t = JSON.stringify({v:1, persona:yo, endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, cantantes:L, prueba:prueba || a.prueba || 0, k:claveMovil()});
   var movil = {}; movil[id] = {mapValue:{fields:{cifrado:{stringValue:await cifrarInforme(t)}, fecha:{timestampValue:new Date().toISOString()}}}};
   var r = await conPlazo(fetch(INFORME_NUBE + 'musica-avisos-' + yo + '?key=' + INFORME_KEY + '&updateMask.fieldPaths=moviles.' + id, {
     method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fields:{moviles:{mapValue:{fields:movil}}}})}), 15000);
   if(!r.ok) throw new Error('nube HTTP ' + r.status);
   ponerAvisosCfg({on:true, id:id, h:huellaAvisos(j.endpoint, L), t:Date.now(), prueba:prueba || a.prueba || 0});
 }
-function huellaAvisos(ep, L){ return ep.slice(-24) + '|' + L.join('|'); }
+function huellaAvisos(ep, L){ return 'yt|' + ep.slice(-24) + '|' + L.join('|'); }
 async function activarAvisos(){
   var permiso;
   try{ permiso = await Notification.requestPermission(); }catch(err){ anotar('avisos', err.message); permiso = 'default'; }   // lo primero: iOS lo exige pegado al toque
@@ -7727,6 +7769,55 @@ function abrirDesdeAviso(url){
     }
   });
 })();
+/* ═════════ Nuevo en YouTube (v2.36) ═════════════════════════════
+   Los últimos vídeos de los canales oficiales de tus cantantes. El PC los mira cada 2 h y los deja en la nube cifrados
+   con la clave de este móvil (viaja dentro de los datos de los avisos, que solo abre el PC). */
+var YTN = {items:[], t:0, yo:''};
+function claveMovil(){
+  var a = avisosCfg();
+  if(!a.k) a = ponerAvisosCfg({k:b64(crypto.getRandomValues(new Uint8Array(32)))});
+  return a.k;
+}
+function binDe(s){ return Uint8Array.from(atob(s), function(ch){ return ch.charCodeAt(0); }); }
+async function cargarYTNuevo(){
+  var a = avisosCfg();
+  if(!hayWeb() || !a.on || !a.id || !a.k || AJ.sinNovedades) return;
+  if(YTN.yo !== yo){
+    YTN = {items:[], t:0, yo:yo};
+    try{ YTN.items = JSON.parse(localStorage.getItem('mm_ytn_' + yo) || '[]') || []; }catch(_){}
+    if(YTN.items.length) repintarInicio();
+  }
+  if(!navigator.onLine || Date.now() - YTN.t < (AJ.ahorro ? 12 * 36e5 : 30 * 6e4)) return;
+  YTN.t = Date.now();
+  try{
+    var r = await conPlazo(fetch(INFORME_NUBE + 'musica-youtube-' + yo + '?key=' + INFORME_KEY + '&mask.fieldPaths=' + a.id), 12000);
+    if(!r.ok) return;                                        // 404: el PC aún no ha dejado nada
+    var f = ((await r.json()).fields || {})[a.id], p = f && f.stringValue ? f.stringValue.split('.') : null;
+    if(!p || p.length !== 2) return;
+    var k = await crypto.subtle.importKey('raw', binDe(a.k), 'AES-GCM', false, ['decrypt']);
+    var t = new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:binDe(p[0])}, k, binDe(p[1])));
+    YTN.items = (JSON.parse(t) || []).filter(function(v){ return v && /^[\w-]{11}$/.test(v.v) && v.n; }).slice(0, 20);
+    try{ localStorage.setItem('mm_ytn_' + yo, JSON.stringify(YTN.items)); }catch(_){}
+    repintarInicio();
+  }catch(err){ anotar('youtube nuevo', err.message); }
+}
+function haceCuanto(ms){
+  var d = Math.floor((Date.now() - ms) / 864e5);
+  return d < 1 ? 'hoy' : d === 1 ? 'ayer' : d < 7 ? 'hace ' + d + ' días' : d < 14 ? 'hace 1 semana' : d < 60 ? 'hace ' + Math.floor(d / 7) + ' semanas' : 'hace ' + Math.floor(d / 30) + ' meses';
+}
+function estanteYT(){
+  if(YTN.yo !== yo || !YTN.items.length || AJ.sinNovedades) return '';
+  return '<div class="shelf-t">Nuevo en YouTube</div><div class="hscroll">' + YTN.items.map(function(v, i){
+    return '<div class="tile vid" data-ytn="' + i + '"><span class="art" style="background:' + tono(v.n) + '"><img src="https://i.ytimg.com/vi/' + v.v + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"></span>' +
+      '<div class="t">' + esc(v.n) + '</div><div class="s">' + esc(v.c + ' · ' + haceCuanto(v.f * 1000)) + '</div></div>'; }).join('') + '</div>';
+}
+document.addEventListener('click', function(ev){
+  var el = ev.target.closest && ev.target.closest('[data-ytn]'), v = el && YTN.items[+el.dataset.ytn];
+  if(!v) return;
+  ytProbados = {}; ytResultados = []; ytTexto = '';
+  ir('buscar'); ponerPestana('youtube');
+  abrirVideoId(v.v, v.n, v.c, 'https://i.ytimg.com/vi/' + v.v + '/mqdefault.jpg');
+});
 /* fin pestaña «Descargar» */
 
 arrancar();

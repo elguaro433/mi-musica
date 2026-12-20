@@ -443,6 +443,10 @@ body.coche #toast{bottom:auto;top:calc(var(--sat) + 62px)}
 #web-aviso{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
   padding:20px;text-align:center;color:var(--muted);font-size:calc(14px * var(--esc))}
 #web-aviso .btn{width:auto;padding-left:22px;padding-right:22px}
+#v-web.elige > :not(.vhead):not(#web-elige):not(#web-anadir){display:none!important}
+#v-web.elige #web-anadir{order:1;margin:4px 0 18px}
+#v-web.elige #web-elige{order:2}
+#v-web:not(.elige) #web-elige{display:none}
 #web-anadir,#web-otro{margin:10px 0 0;flex:0 0 auto}
 .web-cop{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:12px;padding:9px 12px;margin:0 0 8px;
   font-size:calc(12.5px * var(--esc));line-height:1.4;color:var(--ink);flex:0 0 auto}
@@ -782,7 +786,9 @@ button,.row,.tile,.gear,.opc,.col,.chipauto{transition:transform .13s ease-out,b
 /* Nuevo en YouTube (v2.36) */
 .tile.vid{width:214px}
 .tile.vid .art{width:214px;height:120px}
-html.nino .tile.vid{width:214px}
+html.nino .tile.vid{width:260px}
+html.nino .tile.vid .art{width:260px;height:146px}
+@media(min-width:700px){#web-caja:not(.entera),#web-otro,#web-anadir{max-width:560px}}
 
 /* barra de abajo: lo elegido, con su mancha de color */
 #barra{border-top:0;background:color-mix(in srgb,var(--bg2) 94%,transparent)}
@@ -944,7 +950,7 @@ html.nino .tile.vid{width:214px}
    MI MÚSICA — Familia Díaz González · Creador: Emmanuel Díaz
    Una sola página. Todo lo tuyo se guarda en este teléfono.
    ═══════════════════════════════════════════════════════════════════ */
-var APP_VERSION = '2.36';
+var APP_VERSION = '2.37';
 var ES_ANDROID = /Android/i.test(navigator.userAgent);   // tablets de los niños
 
 /* ─── Iconos propios en vez de emojis (v2.4) ─────────────────────────
@@ -1607,13 +1613,13 @@ async function buscarYouTube(texto){
    · No se pueden pegar enlaces ni salen los «Éxitos de hoy». */
 function esNino(){ return yo === 'emiliano' || yo === 'alejandro'; }
 // «mix»: las sesiones de DJ meten muchas canciones y no se pueden comprobar una a una.
-var PALABRAS_NO = /(\+18|18\+|sin censura|\b(mix|megamix|xxx|porno?|sexo|sexy|sex|desnud\w*|nudes?|twerk\w*|perreo|bellaqu\w*|terror|horror|gore|sangre|asesin\w*|diablo|satan\w*|drogas?|marihuana|cocaina|weed|borrach\w*|explicit\w*|uncensored|nalgas?|culo|putas?|puto|mierda|fuck\w*|shit|bitch\w*|nigga|verga|ching\w*|pendej\w*|cabron\w*|perra)\b)/;
-async function quitarExplicitas(L, texto){
+var PALABRAS_NO = /(\+18|18\+|sin censura|\b(mix|megamix|xxx|porno?|sexo|sexy|sex|desnud\w*|nudes?|twerk\w*|perreo|bellaqu\w*|terror|horror|gore|sangre|asesin\w*|diablo|satan\w*|drogas?|marihuana|cocaina|weed|borrach\w*|explicit\w*|uncensored|nalgas?|culo|putas?|puto|mierda|fuck\w*|shit|bitch\w*|nigga|verga|ching\w*|pendej\w*|cabron\w*|perra|putaria|buceta|xereca|caralho|piroca|novinh\w*|safad\w*|bund(?:a|inha)\w*|rabeta|vadia\w*|fod(?:a|er|endo)\w*)\b)/;
+async function quitarExplicitas(L, texto, estricto){        // estricto: si Apple no contesta, falla en vez de dejarlo pasar
   var q = String(texto).replace(/\b(audio|video|v[ií]deo)\s+oficial\b|[eé]xitos/gi, '').replace(/\s+/g, ' ').trim();
   if(!q || !L.length) return L;
   var d;
   try{ d = await traerConLimite('https://itunes.apple.com/search?term=' + encodeURIComponent(q) + '&entity=song&limit=200&country=us', 9000); }
-  catch(err){ anotar('youtube niños', 'Apple no contesta: ' + err.message); return L; }
+  catch(err){ anotar('youtube niños', 'Apple no contesta: ' + err.message); if(estricto) throw err; return L; }
   var R = (d && d.results) || [];
   if(!R.length) return L;
   var art = {}, can = {};
@@ -4134,6 +4140,12 @@ function cantantesSeguidos(){
   var base = Object.keys(m).sort(function(a, b){ return m[b] - m[a]; }).slice(0, 8);
   var extra = [];
   try{ extra = JSON.parse(localStorage.getItem('mm_sigue_' + yo) || '[]') || []; }catch(_){}
+  if(esNino()){                               // v2.37: los niños no tienen MP3; cuentan los canales con 2 ❤️ o más
+    var cv = {};
+    VIDEOS.forEach(function(v){ var k = String(v.canal || '').replace(/\s*-\s*topic$|vevo$/i, '').trim(); if(k) cv[k] = (cv[k] || 0) + 1; });
+    base = base.concat(Object.keys(cv).filter(function(k){ return cv[k] > 1 && !/^(phonk|funk|m[uú]sica?|music|lyrics|letras)$/i.test(k) && !PALABRAS_NO.test(sinTildes(k)); })
+      .sort(function(a, b){ return cv[b] - cv[a]; }).slice(0, 8));
+  }
   var out = [], fuera = noSeguidos();
   extra.concat(base).forEach(function(a){ if(out.indexOf(a) < 0 && fuera.indexOf(normTxt(a)) < 0) out.push(a); });
   return out.slice(0, 12);
@@ -4161,6 +4173,7 @@ async function cargarNovedades(forzar){
         var f = Date.parse(x.releaseDate);
         if(f < desde || f > Date.now() + 3 * 24 * 3600 * 1000) return;
         var nombre = String(x.collectionName || '').replace(/\s*-\s*(Single|EP)$/i, '');
+        if(esNino() && (x.collectionExplicitness !== 'notExplicit' || PALABRAS_NO.test(sinTildes(nombre)))) return;
         var img = x.artworkUrl100 ? String(x.artworkUrl100).replace('100x100bb', '240x240bb') : '';
         var p = pistaApple('nv' + x.collectionId, nombre, x.artistName || quien[i], img, '', '', '', '');
         if(p){ p.fecha = f; res.push(p); }
@@ -4504,7 +4517,7 @@ function esFavVideo(vid){
   for(var i=0;i<VIDEOS.length;i++) if(VIDEOS[i].vid === vid) return true;
   return false;
 }
-/* v2.32: botón de copiar el enlace de YouTube en los vídeos con ❤️ (para pegarlo en «Descargar»). Solo Emmanuel y Elibel. */
+/* v2.32: botón de copiar el enlace de YouTube en los vídeos con ❤️ (para pegarlo en «Descargar»). */
 function btnEnlaceYT(vid){
   if(typeof hayWeb !== 'function' || !hayWeb() || !esFavVideo(vid)) return '';
   return '<button type="button" class="r-a copiar-yt" aria-label="Copiar enlace" title="Copiar enlace" data-copiar-yt="'+esc(vid)+'">'+
@@ -4524,6 +4537,7 @@ async function copiarEnlaceYT(vid){
   if(bien){
     var vc = VIDEOS.filter(function(v){ return v.vid === vid; })[0] || {};
     try{ localStorage.setItem('mm_yt_copiado', JSON.stringify({vid:vid, titulo:vc.titulo || '', canal:vc.canal || '', t:Date.now()})); }catch(_){}
+    if(vistaActual === 'web' && typeof pintarWeb === 'function'){ pintarWeb(); return; }
     toast('Enlace copiado.<button type="button" class="toast-ir" data-ir="web">Ir a Descargar</button>', 'bueno', 7000);
   }
   else toast('No se pudo copiar el enlace.', 'malo', 3000);
@@ -5028,6 +5042,7 @@ function guiaAnadir(ficha){
   var vista = false;
   try{ vista = localStorage.getItem('mm_guia_anadir') === '1'; }catch(_){}
   if(vista){ abrirSelector(); return; }
+  if(typeof guiaTableta === 'function' && guiaTableta()) return;
   abrirHoja(
     '<h4>Añadir tu música</h4>' +
     '<div class="sub">El iPhone te va a enseñar un menú. Sigue estos pasos:</div>' +
@@ -7314,11 +7329,12 @@ document.addEventListener('visibilitychange', function(){
   }
 });
 
-/* v2.32 · pestaña «Descargar» (y, desde la 2.33, la ficha de lo descargado): una web de fuera dentro de la app. SOLO Emmanuel y Elibel (los niños no la ven).
+/* v2.32 · pestaña «Descargar» (y, desde la 2.33, la ficha de lo descargado): una web de fuera dentro de la app. Desde la 2.37 también la tienen los niños,
+   con su propio orden: primero eligen uno de sus vídeos con ❤️ (que ya salen filtrados) y entonces aparece la casilla, sin enlaces para salir a la web.
    Va en un marco cerrado (sandbox): no puede cambiar de página la app, abrir ventanas ni leer nada de aquí.
    No se carga hasta que se entra por primera vez. */
 var WEB_DENTRO = 'https://cnvmp3.dev/';
-function hayWeb(){ return window.__QUIEN === 'emmanuel' || window.__QUIEN === 'elibel'; }
+function hayWeb(){ return true; }                        // la versión pública no lleva este bloque
 function avisoWeb(txt, reintentar){
   var a = $('web-aviso');
   a.innerHTML = '<span>' + txt + '</span>' + (reintentar ? '<button class="btn" id="web-otra">🔄&nbsp; Reintentar</button>' : '');
@@ -7333,6 +7349,11 @@ function pintarWeb(){
   var yc = ytCopiado(0.5), cp = $('web-cop');
   cp.style.display = yc ? '' : 'none';
   cp.innerHTML = yc ? '📋 Copiado: <b>' + esc(yc.titulo || 'tu vídeo') + '</b>. Toca la casilla y elige <b>Pegar</b>.' : '';
+  if(esNino()){
+    var elige = !yc && !$('web-marco');                        // si está convirtiendo una, no se le quita
+    $('v-web').classList.toggle('elige', elige);
+    if(elige){ pintarElige(); return; }
+  }
   medirWeb();
   if($('web-marco')) return;
   if(!navigator.onLine){ avisoWeb('Sin internet. Esta pestaña lo necesita.', true); return; }
@@ -7353,30 +7374,49 @@ function pintarWeb(){
   webLarga(false);
   $('web-caja').appendChild(f);
 }
+/* Niños: antes de la casilla, sus vídeos con ❤️. Se toca uno y su enlace queda copiado. */
+function pintarElige(){
+  $('web-elige').innerHTML = VIDEOS.length
+    ? '<div class="web-pasos">Toca la canción que quieres descargar.</div>' + VIDEOS.map(function(v){
+        return '<div class="row" data-copiar-yt="' + esc(v.vid) + '"><span class="art" style="background-image:url(\'https://i.ytimg.com/vi/' + esc(v.vid) + '/mqdefault.jpg\'),' + tono(v.vid) +
+          ';background-size:cover;background-position:center"></span><span class="r-x"><span class="r-t">' + esc(v.titulo || v.vid) + '</span><span class="r-s">' + esc(v.canal || 'YouTube') + '</span></span><span class="r-a">⬇️</span></div>'; }).join('')
+    : '<div class="vacio"><span class="em">❤️</span>Primero guarda un vídeo con el corazón.<br>Luego sale aquí para descargarlo.<button class="btn solido" id="web-a-yt" style="margin-top:16px">Buscar en YouTube</button></div>';
+}
+function guiaTableta(){
+  if(!esNino()) return false;
+  abrirHoja('<h4>Añadir la canción</h4><div class="sub">La tableta te enseña tus archivos:</div>' +
+    '<div class="opc" style="cursor:default"><span class="em">1️⃣</span><span class="tx"><b>Busca «Descargas»</b><small>si no la ves, toca las tres rayas ☰ de arriba</small></span></div>' +
+    '<div class="opc" style="cursor:default"><span class="em">2️⃣</span><span class="tx"><b>Toca la canción</b><small>la más nueva es la que acabas de bajar</small></span></div>' +
+    '<button class="btn solido" id="guia-abrir" style="margin-top:12px">Entendido, abrir archivos</button>' +
+    '<button id="guia-nunca" style="display:block;margin:10px auto 2px;background:none;border:0;color:var(--dim);font-size:calc(12.5px * var(--esc));text-decoration:underline;padding:10px">No volver a mostrar este aviso</button>');
+  return true;
+}
 var tLargo = null;
 function medirWeb(){ var w = $('web-caja').clientWidth; if(w) $('web-caja').style.setProperty('--k', (w / 357).toFixed(4)); }
 function webLarga(si){ if($('web-caja')) $('web-caja').classList.toggle('largo', si); }      // al tocar dentro se alarga: ahí salen el progreso y «Download»
 function otraVezWeb(){                         // empezar de nuevo, con la casilla vacía
   var f = $('web-marco'); clearTimeout(tLargo); if(f) f.remove();
+  if(esNino()) try{ localStorage.removeItem('mm_yt_copiado'); }catch(_){}
   pintarWeb();
 }
 window.addEventListener('resize', function(){ if(vistaActual === 'web') medirWeb(); });
 setInterval(function(){ var f = $('web-marco'); if(f && vistaActual === 'web' && document.activeElement === f) webLarga(true); }, 500);
 (function(){
   if(!hayWeb()) return;
-  var v = document.createElement('div');
+  var v = document.createElement('div'), nino = document.documentElement.classList.contains('nino');
   v.className = 'view'; v.id = 'v-web';
   v.innerHTML = '<div class="vhead"><div><h2>Descargar</h2></div><div class="gear" data-ir="ajustes">⚙️</div></div>' +
-    '<div class="web-cop" id="web-cop" style="display:none"></div>' +
-    '<div class="web-pasos">Pega el enlace de YouTube y pulsa <b>Convert</b>. Tarda 1 o 2 minutos y el archivo baja solo.</div>' +
+    '<div id="web-elige"></div><div class="web-cop" id="web-cop" style="display:none"></div>' +
+    '<div class="web-pasos">Pega el enlace de YouTube y pulsa <b>Convert</b>. Tarda hasta 2 minutos. Si no baja solo, toca <b>Download</b>.</div>' +
     '<div id="web-caja"><div id="web-aviso"></div></div>' +
-    '<button class="btn" id="web-otro">🔄&nbsp; Pegar otro enlace</button>' +
+    '<button class="btn" id="web-otro">🔄&nbsp; ' + (nino ? 'Elegir otra canción' : 'Pegar otro enlace') + '</button>' +
     '<button class="btn solido" id="web-anadir">➕&nbsp; Añadir la canción descargada</button>' +
-    '<div class="web-pie"><span>La casilla es de una web de fuera (cnvmp3.dev). No pongas contraseñas ni instales nada.</span>' +
+    (nino ? '<div class="web-pie"><span>La casilla es de una web de fuera. No escribas contraseñas ni instales nada.</span></div>' : '<div class="web-pie"><span>La casilla es de una web de fuera (cnvmp3.dev). No pongas contraseñas ni instales nada.</span>' +
     '<button type="button" id="web-entera">Ver la web entera</button>' +
-    '<a href="' + WEB_DENTRO + '" target="_blank" rel="noopener noreferrer">Abrir aparte</a></div>';
+    '<a href="' + WEB_DENTRO + '" target="_blank" rel="noopener noreferrer">Abrir aparte</a></div>');
   v.addEventListener('click', function(ev){
     if(ev.target.closest('#web-otra')) pintarWeb();
+    else if(ev.target.closest('#web-a-yt')){ ir('buscar'); ponerPestana('youtube'); }
     else if(ev.target.closest('#web-otro')) otraVezWeb();
     else if(ev.target.closest('#web-entera')){
       var en = $('web-caja').classList.toggle('entera');
@@ -7445,7 +7485,7 @@ async function opcionesFicha(texto, pal, dur){
   var L = [], fallo = null;
   try{
     var d = await traerConLimite('https://itunes.apple.com/search?term=' + encodeURIComponent(texto) + '&entity=song&limit=20&country=' + paisIni(), 9000);
-    L = ((d && d.results) || []).filter(function(x){ return x.trackName && x.artistName; }).map(function(x){
+    L = ((d && d.results) || []).filter(function(x){ return x.trackName && x.artistName && !(esNino() && x.trackExplicitness === 'explicit'); }).map(function(x){
       return {de:'Apple Music', titulo:sinFeat(x.trackName), artista:x.artistName, album:sinFeat(String(x.collectionName || '').replace(/ - (Single|EP)$/i, '')),
         genero:normGenero(x.primaryGenreName), anio:String(x.releaseDate || '').slice(0, 4), varios:!!x.collectionArtistName,
         img:String(x.artworkUrl100 || '').replace('100x100bb', '600x600bb'), mini:x.artworkUrl100 || '', dur:(x.trackTimeMillis || 0) / 1000}; });
@@ -7454,11 +7494,12 @@ async function opcionesFicha(texto, pal, dur){
   // Apple no la tiene (o no contesta): se pregunta también a Deezer.
   if(!L.some(function(o){ return o.nivel; })) try{
     var z = await jsonp('https://api.deezer.com/search?q=' + encodeURIComponent(texto) + '&limit=20', 9000);
-    L = L.concat(((z && z.data) || []).filter(function(x){ return x.title && x.artist; }).map(function(x){
+    L = L.concat(((z && z.data) || []).filter(function(x){ return x.title && x.artist && !(esNino() && x.explicit_lyrics); }).map(function(x){
       var al = x.album || {};
       return {de:'Deezer', titulo:sinFeat(x.title), artista:x.artist.name, album:sinFeat(String(al.title || '').replace(/ - (Single|EP)$/i, '')), genero:'', anio:'',
         img:al.cover_big || al.cover_medium || '', mini:al.cover_small || al.cover_medium || '', dur:x.duration || 0, dz:al.id}; }).map(function(o){ return notaFicha(o, pal, dur); }));
   }catch(err2){ if(fallo) throw err2; }
+  if(esNino()) L = L.filter(function(o){ return !PALABRAS_NO.test(sinTildes(o.titulo + ' ' + o.artista)); });
   var vistas = {};
   return L.sort(function(a, b){ return (b.nivel - a.nivel) || (b.nota - a.nota); })
     .filter(function(o){ var k = palabrasDe(o.titulo + ' ' + o.artista).join(' '); if(vistas[k] || o.nota < 0.6) return false; vistas[k] = 1; return true; }).slice(0, 5);
@@ -7629,7 +7670,7 @@ document.addEventListener('click', async function(ev){
 });
 document.addEventListener('input', function(ev){ if(FICHA && /^fi-[ta]$/.test(ev.target.id || '')) avisoYaTengo(); });
 /* ═════════ Avisos de canciones nuevas (v2.34) ═══════════════════
-   Solo Emmanuel y Elibel. La app le dice al PC de casa, cifrado, dónde mandar el aviso y a qué cantantes sigue;
+   Desde la 2.37 también los niños: a ellos el PC no les manda nada explícito ni después de las 20:00. La app le dice al PC de casa, cifrado, dónde mandar el aviso y a qué cantantes sigue;
    el PC (MiCasa\musica.py) mira lo que sale en Apple Music y manda la notificación. Sin PC encendido no llegan. */
 var VAPID_PUB = 'BBJK4Mqt-a0rIEX-VSPtNQmbtV4ZwLSOw2efJDFBTfN4-9i1Pmr4sNIvOb5RjEmDPmtS44OIr8s99a2-3BLTHy8';
 function avisosCfg(){ try{ return JSON.parse(localStorage.getItem('mm_avisos_' + yo) || '{}') || {}; }catch(_){ return {}; } }
@@ -7639,20 +7680,22 @@ function tarjetaAvisos(){
   if(!hayWeb()) return '';
   var a = avisosCfg(), h = '<div class="card"><h3>🔔 Avisos de canciones nuevas</h3>';
   if(!hayAvisos())
-    return h + '<div class="kv"><span class="pista">Para recibir avisos, abre la app desde su icono en la pantalla de inicio (no desde Safari).</span></div></div>';
+    return h + '<div class="kv"><span class="pista">' + (esNino() ? 'Esta tableta no puede recibir avisos desde aquí. Abre la app con Chrome.' : 'Para recibir avisos, abre la app desde su icono en la pantalla de inicio (no desde Safari).') + '</span></div></div>';
+  if(Notification.permission === 'denied' && esNino())
+    return h + '<div class="kv"><span class="pista">Están bloqueados en la tableta. Que papá o mamá mire en <b>Ajustes → Aplicaciones → ' + esc(PERSONAS[yo].corto) + ' (o Chrome) → Notificaciones</b>.</span></div></div>';
   if(Notification.permission === 'denied')
     return h + '<div class="kv"><span class="pista">Están bloqueados en el iPhone. Ve a <b>Ajustes → Notificaciones → ' + esc(PERSONAS[yo].corto) + '</b>, activa «Permitir notificaciones» y vuelve aquí.</span></div></div>';
   if(!a.on || Notification.permission !== 'granted')
-    return h + '<div class="kv"><span class="pista">Te llega una notificación cuando un cantante que sigues saca algo nuevo.</span></div>' +
+    return h + '<div class="kv"><span class="pista">' + (esNino() ? 'Te avisa cuando un cantante que te gusta saca una canción, y pone sus vídeos nuevos en Inicio.' : 'Te llega una notificación cuando un cantante que sigues saca algo nuevo.') + '</span></div>' +
       '<button class="btn solido" id="av-on">🔔&nbsp; Activar avisos</button></div>';
   var L = cantantesSeguidos();
   return h + '<div class="kv"><span>Avisos activados<br><span class="pista" id="av-pc">Mirando el PC…</span></span><span class="sw on" id="av-off" role="switch" aria-checked="true"></span></div>' +
     '<div class="kv" style="display:block"><span>Cantantes que sigues</span><div class="avi-l">' +
       (L.length ? L.map(function(n){ return '<span class="avi-c">' + esc(n) + '<button type="button" data-av-no="' + esc(n) + '" aria-label="Dejar de seguir a ' + esc(n) + '">✕</button></span>'; }).join('')
-                : '<span class="pista">Todavía ninguno.</span>') + '</div></div>' +
+                : '<span class="pista">Todavía ninguno.' + (esNino() ? ' Guarda con ❤️ dos vídeos suyos y sale aquí.' : '') + '</span>') + '</div></div>' +
     '<button class="btn" data-seguir-cantante="1">➕&nbsp; Seguir a otro cantante</button>' +
     '<button class="btn" id="av-prueba">🔔&nbsp; Mandarme un aviso de prueba</button>' +
-    '<div class="kv"><span class="pista">Los manda el PC de casa, de 10:00 a 22:00. Si está apagado, llegan cuando se encienda.</span></div></div>';
+    '<div class="kv"><span class="pista">Los manda el PC de casa, de 10:00 a ' + (esNino() ? '20:00' : '22:00') + '. Si está apagado, llegan cuando se encienda.</span></div></div>';
 }
 function conPlazo(p, ms){ return Promise.race([p, new Promise(function(_, mal){ setTimeout(function(){ mal(new Error('tarda demasiado')); }, ms); })]); }
 function claveBin(s){ s = atob((s + '==='.slice((s.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')); var u = new Uint8Array(s.length); for(var i=0;i<s.length;i++) u[i] = s.charCodeAt(i); return u; }
@@ -7796,10 +7839,32 @@ async function cargarYTNuevo(){
     if(!p || p.length !== 2) return;
     var k = await crypto.subtle.importKey('raw', binDe(a.k), 'AES-GCM', false, ['decrypt']);
     var t = new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:binDe(p[0])}, k, binDe(p[1])));
-    YTN.items = (JSON.parse(t) || []).filter(function(v){ return v && /^[\w-]{11}$/.test(v.v) && v.n; }).slice(0, 20);
+    var L = (JSON.parse(t) || []).filter(function(v){ return v && /^[\w-]{11}$/.test(v.v) && v.n; }).slice(0, 60);
+    if(esNino()) L = await sanos(L);
+    YTN.items = L.slice(0, 20);
     try{ localStorage.setItem('mm_ytn_' + yo, JSON.stringify(YTN.items)); }catch(_){}
     repintarInicio();
   }catch(err){ anotar('youtube nuevo', err.message); }
+}
+/* Niños: el mismo filtro del buscador (PALABRAS_NO y letra explícita en Apple). Lo que no se ha podido comprobar no se enseña.
+   Cada vídeo se comprueba una vez y se recuerda. */
+async function sanos(L){
+  var ck = 'mm_ytn_ok_' + yo, m = {}, por = {}, n0 = L.length;
+  try{ m = JSON.parse(localStorage.getItem(ck) || '{}') || {}; }catch(_){}
+  L = L.filter(function(v){ return !PALABRAS_NO.test(sinTildes(v.n + ' ' + v.c)); });
+  L.forEach(function(v){ if(m[v.v] === undefined) (por[v.c] = por[v.c] || []).push(v); });
+  for(var c in por){
+    try{
+      var ok = await quitarExplicitas(por[c].map(function(v){ return {vid:v.v, titulo:v.n, canal:v.c}; }), c, true);
+      por[c].forEach(function(v){ m[v.v] = ok.some(function(x){ return x.vid === v.v; }) ? 1 : 0; });
+    }catch(err){ YTN.t = 0; }                                  // Apple no contesta: se prueba la próxima vez
+  }
+  var g = {}; L.forEach(function(v){ if(m[v.v] !== undefined) g[v.v] = m[v.v]; });
+  try{ localStorage.setItem(ck, JSON.stringify(g)); }catch(_){}
+  var cu = {};
+  L = L.filter(function(v){ return m[v.v] === 1 && (cu[v.c] = (cu[v.c] || 0) + 1) < 5; });       // como mucho 4 de cada uno
+  linea('youtube nuevo niños: ' + n0 + ' → ' + L.length + ' vídeos');
+  return L;
 }
 function haceCuanto(ms){
   var d = Math.floor((Date.now() - ms) / 864e5);

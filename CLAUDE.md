@@ -22,10 +22,17 @@
 - Informes del 11/10 de los dos móviles con la 2.5: sin fallos nuevos. La 2.6
   solo apunta `orden de iOS: ▶/pausa/parar` en la línea de tiempo.
 
+- **v2.37 (20/12/2026) — lo mismo en las apps de los niños** (lo pidió él: «haz todo esto en la app de Emiliano y en la de Emmanuel»,
+  que es `alejandro`). `hayWeb()` ya es para los cuatro; la versión pública sigue sin este bloque. Diferencias con `esNino()`:
+  (1) «Descargar»: primero la lista de sus vídeos con ❤️ (`pintarElige`, clase `.elige`); al tocar uno se copia y sale la casilla.
+  Sin «Ver la web entera» ni «Abrir aparte». Ojo: la casilla es de otra web y admite cualquier enlace que peguen. (2) La ficha no
+  propone nada explícito. (3) Avisos: siguen a los canales con 2 ❤️ o más (no tienen MP3), el PC no les manda nada explícito y solo
+  de 10:00 a 20:00. (4) «Nuevo en YouTube» pasa por `sanos()` = `PALABRAS_NO` + `quitarExplicitas(…, estricto)`; máximo 4 por canal.
+  `PALABRAS_NO` lleva ya palabras en portugués (escuchan phonk y funk de Brasil). Las tabletas miden 1334×800 CSS (dpr 1,5).
 - **v2.36 (20/12/2026) — (1) «Descargar» con solo la casilla y los botones.** La web de fuera se pinta a 357 px, se agranda
   (`--k`) y se recorta desde y=355 (`#web-caja`); al tocar dentro se alarga para ver el progreso. «Pegar otro enlace» la recarga.
   Si ellos cambian su página el recorte se descoloca: ajustar los 355/143/291 px o usar «Ver la web entera». Comprobado con un
-  vídeo libre (Big Buck Bunny) en Chrome: la descarga sale sola desde el marco; a veces baja M4A en vez de MP3.
+  vídeo libre (Big Buck Bunny) en Chrome: la descarga sale sola desde el marco (no siempre: entonces, «Download»); a veces baja M4A en vez de MP3.
   **(2) «Nuevo en YouTube» en Inicio** (`estanteYT`, `cargarYTNuevo`): últimos vídeos de los canales de sus cantantes. Los busca el
   PC (`..\MiCasa\musica.py`, RSS oficial de YouTube, cada 2 h) y los deja cifrados con una clave de cada móvil (`claveMovil`) en
   `appdata/musica-youtube-<persona>`. Solo sale en móviles con los avisos puestos. No usa su cuenta de YouTube.

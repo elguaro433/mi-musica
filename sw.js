@@ -6,7 +6,7 @@
    ⚠️ IMPORTANTE: este service worker NUNCA toca IndexedDB. La música vive ahí.
    Borrar estas cachés no borra ni una canción.                                 */
 
-const VERSION = '2.33';
+const VERSION = '2.34';
 const CACHE = 'mimusica-' + VERSION;
 
 const ARMAZON = [
@@ -91,4 +91,27 @@ self.addEventListener('message', e => {
   if (dato.tipo === 'VERSION') {
     e.source && e.source.postMessage({ tipo: 'VERSION', version: VERSION });
   }
+});
+
+/* Avisos de canciones nuevas (v2.34). Los manda el PC de casa: Proyectos\Personal\MiCasa\musica.py */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data.json(); } catch (_) { d = { titulo: 'Mi Música', texto: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.titulo || 'Mi Música', {
+    body: d.texto || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || undefined, data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil((async () => {
+    // Si la app está abierta NO se recarga (cortaría la música): se le manda qué tiene que enseñar.
+    const ws = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const w = ws.find(c => c.url.startsWith(self.registration.scope));
+    if (w) { w.postMessage({ tipo: 'ABRIR', url }); if (w.focus) { try { await w.focus(); } catch (_) {} } return; }
+    // Algunos iPhone abren la app sin la dirección: se deja apuntada y la app la lee al arrancar.
+    const c = await caches.open('mm-aviso');
+    await c.put('./aviso-abrir', new Response(JSON.stringify({ url, t: Date.now() })));
+    return self.clients.openWindow(url);
+  })());
 });

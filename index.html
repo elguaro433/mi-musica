@@ -438,6 +438,10 @@ body.coche #toast{bottom:auto;top:calc(var(--sat) + 62px)}
   font-size:calc(12.5px * var(--esc));line-height:1.4;color:var(--ink);flex:0 0 auto}
 .toast-ir{pointer-events:auto;display:block;width:100%;margin-top:9px;padding:11px;border:0;border-radius:11px;background:var(--purple);color:#120e1e;
   font:700 calc(13.5px * var(--esc)) var(--font-d);cursor:pointer}
+/* ---------- avisos (v2.34) ---------- */
+.avi-l{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.avi-c{display:inline-flex;align-items:center;gap:2px;padding:0 4px 0 13px;border-radius:20px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:calc(13px * var(--esc))}
+.avi-c button{border:0;background:none;color:var(--dim);font-size:calc(15px * var(--esc));padding:9px 10px;cursor:pointer;line-height:1}
 /* ---------- ficha de la canción descargada (v2.33) ---------- */
 .fi-cab{display:flex;gap:14px;align-items:center;margin:0 0 14px}
 .fi-cab .art{width:76px;height:76px;border-radius:13px;font-size:30px}
@@ -783,7 +787,7 @@ body.coche #coche-salir{display:block}
    MI MÚSICA — Familia Díaz González · Creador: Emmanuel Díaz
    Una sola página. Todo lo tuyo se guarda en este teléfono.
    ═══════════════════════════════════════════════════════════════════ */
-var APP_VERSION = '2.33';
+var APP_VERSION = '2.34';
 var ES_ANDROID = /Android/i.test(navigator.userAgent);   // tablets de los niños
 
 /* ─── Iconos propios en vez de emojis (v2.4) ─────────────────────────
@@ -819,6 +823,7 @@ var ICONOS = (function(){
     bajar:    '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
     chispa:   '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>',
     estrella: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+    campana:  '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     luna:     '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
     salvavidas:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24M14.83 9.17l4.24-4.24M14.83 14.83l4.24 4.24M9.17 14.83l-4.24 4.24"/>',
     compartir:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>',
@@ -850,7 +855,7 @@ var ICONOS = (function(){
   };
   // emoji → [icono, relleno?]
   var M = {'🎵':'nota','🎶':'nota','📻':'radio','📡':'wifi','🎧':'cascos','➕':'mas','＋':'mas','✕':'x','✓':'ok','✅':'ok',
-    '🗑':'papelera','☰':'lista','⚠':'aviso','🔥':'fuego','🔎':'lupa','⌕':'lupa','⏳':'cargando','💾':'disquete',
+    '🔔':'campana','🗑':'papelera','☰':'lista','⚠':'aviso','🔥':'fuego','🔎':'lupa','⌕':'lupa','⏳':'cargando','💾':'disquete',
     '🚗':'coche','📖':'libro','⚙':'ajustes','🌍':'mundo','❤':'corazon*','♥':'corazon*','📺':'tele','🔀':'mezclar',
     '🕐':'reloj','💿':'disco','🎤':'micro','⬇':'bajar','🆕':'chispa','✨':'chispa','⭐':'estrella*','😴':'luna',
     '🛟':'salvavidas','📤':'compartir','🎲':'dado','📼':'casete','🔴':'punto*','⚡':'rayo','👤':'persona','✎':'lapiz',
@@ -3952,6 +3957,7 @@ function radioRapida(){
 
 /* Novedades: discos recientes de tus cantantes (los de tu música + los que sigas). */
 var NOV = {items:[], t:0, cargando:false, yo:''};
+function noSeguidos(){ try{ return JSON.parse(localStorage.getItem('mm_nosigue_' + yo) || '[]') || []; }catch(_){ return []; } }
 function cantantesSeguidos(){
   var m = {};
   CANCIONES.forEach(function(c){
@@ -3960,8 +3966,8 @@ function cantantesSeguidos(){
   var base = Object.keys(m).sort(function(a, b){ return m[b] - m[a]; }).slice(0, 8);
   var extra = [];
   try{ extra = JSON.parse(localStorage.getItem('mm_sigue_' + yo) || '[]') || []; }catch(_){}
-  var out = [];
-  extra.concat(base).forEach(function(a){ if(out.indexOf(a) < 0) out.push(a); });
+  var out = [], fuera = noSeguidos();
+  extra.concat(base).forEach(function(a){ if(out.indexOf(a) < 0 && fuera.indexOf(normTxt(a)) < 0) out.push(a); });
   return out.slice(0, 12);
 }
 async function cargarNovedades(forzar){
@@ -4008,9 +4014,14 @@ function seguirCantante(){
   var n = prompt('¿Qué cantante quieres seguir?');
   if(!n || !n.trim()) return;
   var ex = []; try{ ex = JSON.parse(localStorage.getItem('mm_sigue_' + yo) || '[]') || []; }catch(_){}
+  ex = ex.filter(function(x){ return normTxt(x) !== normTxt(n); });
   ex.unshift(n.trim());
-  try{ localStorage.setItem('mm_sigue_' + yo, JSON.stringify(ex.slice(0, 12))); }catch(_){}
+  try{
+    localStorage.setItem('mm_sigue_' + yo, JSON.stringify(ex.slice(0, 12)));
+    localStorage.setItem('mm_nosigue_' + yo, JSON.stringify(noSeguidos().filter(function(x){ return x !== normTxt(n); })));
+  }catch(_){}
   cargarNovedades(true);
+  if(typeof cambioDeSeguidos === 'function') cambioDeSeguidos();
   toast('Ahora sigues a ' + n.trim() + '.', 'bueno', 2500);
 }
 
@@ -5222,6 +5233,8 @@ async function pintarAjustes(){
     '<div class="perfil-n" style="text-align:center;margin-top:12px">'+esc(p.n)+'</div>'+
   '</div>'+
 
+  (typeof tarjetaAvisos === 'function' ? tarjetaAvisos() : '')+
+
   '<div class="card"><h3>🔠 Tamaño de la letra</h3>'+
     '<div class="tabs fijas" style="grid-template-columns:repeat(3,1fr);margin:4px 0 0">'+
       LETRAS.map(function(L){
@@ -5281,6 +5294,7 @@ async function pintarAjustes(){
     '<button class="btn" id="a-informe">📋&nbsp; Enviar informe (WhatsApp)</button>'+
     '<button class="btn" id="a-reparar">🧹&nbsp; Reparar la app (no borra tu música)</button></div>';
   plegarAjustes();
+  if(typeof avisosDelPC === 'function') avisosDelPC();
 }
 /* Cada tarjeta de Ajustes (menos la del perfil) se queda cerrada con solo su título; un toque la abre.
    Lo abierto se recuerda mientras la app esté abierta. */
@@ -6969,6 +6983,7 @@ function reparar(){
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message', function(e){
     if(e.data && e.data.tipo === 'LIMPIO'){ arranqueOK(); location.reload(); }
+    if(e.data && e.data.tipo === 'ABRIR' && typeof abrirDesdeAviso === 'function') abrirDesdeAviso(e.data.url);
   });
 }
 
@@ -7418,6 +7433,147 @@ document.addEventListener('click', async function(ev){
   }
 });
 document.addEventListener('input', function(ev){ if(FICHA && /^fi-[ta]$/.test(ev.target.id || '')) avisoYaTengo(); });
+/* ═════════ Avisos de canciones nuevas (v2.34) ═══════════════════
+   Solo Emmanuel y Elibel. La app le dice al PC de casa, cifrado, dónde mandar el aviso y a qué cantantes sigue;
+   el PC (MiCasa\musica.py) mira lo que sale en Apple Music y manda la notificación. Sin PC encendido no llegan. */
+var VAPID_PUB = 'BBJK4Mqt-a0rIEX-VSPtNQmbtV4ZwLSOw2efJDFBTfN4-9i1Pmr4sNIvOb5RjEmDPmtS44OIr8s99a2-3BLTHy8';
+function avisosCfg(){ try{ return JSON.parse(localStorage.getItem('mm_avisos_' + yo) || '{}') || {}; }catch(_){ return {}; } }
+function ponerAvisosCfg(x){ var a = avisosCfg(); for(var k in x) a[k] = x[k]; try{ localStorage.setItem('mm_avisos_' + yo, JSON.stringify(a)); }catch(_){} return a; }
+function hayAvisos(){ return 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator; }
+function tarjetaAvisos(){
+  if(!hayWeb()) return '';
+  var a = avisosCfg(), h = '<div class="card"><h3>🔔 Avisos de canciones nuevas</h3>';
+  if(!hayAvisos())
+    return h + '<div class="kv"><span class="pista">Para recibir avisos, abre la app desde su icono en la pantalla de inicio (no desde Safari).</span></div></div>';
+  if(Notification.permission === 'denied')
+    return h + '<div class="kv"><span class="pista">Están bloqueados en el iPhone. Ve a <b>Ajustes → Notificaciones → ' + esc(PERSONAS[yo].corto) + '</b>, activa «Permitir notificaciones» y vuelve aquí.</span></div></div>';
+  if(!a.on || Notification.permission !== 'granted')
+    return h + '<div class="kv"><span class="pista">Te llega una notificación cuando un cantante que sigues saca algo nuevo.</span></div>' +
+      '<button class="btn solido" id="av-on">🔔&nbsp; Activar avisos</button></div>';
+  var L = cantantesSeguidos();
+  return h + '<div class="kv"><span>Avisos activados<br><span class="pista" id="av-pc">Mirando el PC…</span></span><span class="sw on" id="av-off" role="switch" aria-checked="true"></span></div>' +
+    '<div class="kv" style="display:block"><span>Cantantes que sigues</span><div class="avi-l">' +
+      (L.length ? L.map(function(n){ return '<span class="avi-c">' + esc(n) + '<button type="button" data-av-no="' + esc(n) + '" aria-label="Dejar de seguir a ' + esc(n) + '">✕</button></span>'; }).join('')
+                : '<span class="pista">Todavía ninguno.</span>') + '</div></div>' +
+    '<button class="btn" data-seguir-cantante="1">➕&nbsp; Seguir a otro cantante</button>' +
+    '<button class="btn" id="av-prueba">🔔&nbsp; Mandarme un aviso de prueba</button>' +
+    '<div class="kv"><span class="pista">Los manda el PC de casa, de 10:00 a 22:00. Si está apagado, llegan cuando se encienda.</span></div></div>';
+}
+function conPlazo(p, ms){ return Promise.race([p, new Promise(function(_, mal){ setTimeout(function(){ mal(new Error('tarda demasiado')); }, ms); })]); }
+function claveBin(s){ s = atob((s + '==='.slice((s.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')); var u = new Uint8Array(s.length); for(var i=0;i<s.length;i++) u[i] = s.charCodeAt(i); return u; }
+async function suscribirse(){
+  var reg = await conPlazo(navigator.serviceWorker.ready, 9000);
+  return (await reg.pushManager.getSubscription()) || await conPlazo(reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:claveBin(VAPID_PUB)}), 20000);
+}
+/* Sube los datos cifrados. Cada móvil tiene su hueco (moviles.<id>). */
+async function subirAvisos(sub, prueba){
+  var a = avisosCfg(), id = a.id || ('m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), j = sub.toJSON(), L = cantantesSeguidos();
+  var t = JSON.stringify({v:1, persona:yo, endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, cantantes:L, prueba:prueba || a.prueba || 0});
+  var movil = {}; movil[id] = {mapValue:{fields:{cifrado:{stringValue:await cifrarInforme(t)}, fecha:{timestampValue:new Date().toISOString()}}}};
+  var r = await conPlazo(fetch(INFORME_NUBE + 'musica-avisos-' + yo + '?key=' + INFORME_KEY + '&updateMask.fieldPaths=moviles.' + id, {
+    method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fields:{moviles:{mapValue:{fields:movil}}}})}), 15000);
+  if(!r.ok) throw new Error('nube HTTP ' + r.status);
+  ponerAvisosCfg({on:true, id:id, h:huellaAvisos(j.endpoint, L), t:Date.now(), prueba:prueba || a.prueba || 0});
+}
+function huellaAvisos(ep, L){ return ep.slice(-24) + '|' + L.join('|'); }
+async function activarAvisos(){
+  var permiso;
+  try{ permiso = await Notification.requestPermission(); }catch(err){ anotar('avisos', err.message); permiso = 'default'; }   // lo primero: iOS lo exige pegado al toque
+  if(permiso !== 'granted'){ pintarAjustes(); toast('Sin ese permiso no te pueden llegar avisos.', 'malo', 4000); return; }
+  toast('Activando…', null, 8000);
+  try{
+    await subirAvisos(await suscribirse(), Date.now());
+    toast('Avisos activados. En unos 3 minutos te llega uno de prueba, si el PC está encendido.', 'bueno', 6000);
+    esperarPrueba();
+  }catch(err){ anotar('avisos', err.message); toast('No se pudieron activar ahora mismo. Prueba otra vez en un rato.', 'malo', 5000); }
+  pintarAjustes();
+}
+async function quitarAvisos(){
+  var a = avisosCfg();
+  ponerAvisosCfg({on:false, h:''});
+  pintarAjustes(); toast('Avisos desactivados.', null, 2500);
+  try{ var reg = await conPlazo(navigator.serviceWorker.ready, 6000), s = await reg.pushManager.getSubscription(); if(s) await s.unsubscribe(); }catch(_){}
+  if(a.id) fetch(INFORME_NUBE + 'musica-avisos-' + yo + '?key=' + INFORME_KEY + '&updateMask.fieldPaths=moviles.' + a.id, {
+    method:'PATCH', headers:{'Content-Type':'application/json'}, body:'{"fields":{}}'}).catch(function(){});
+}
+async function probarAvisos(){
+  toast('Pidiéndolo…', null, 6000);
+  try{
+    await subirAvisos(await suscribirse(), Date.now());
+    toast('Pedido. Llega en unos 3 minutos, si el PC está encendido.', 'bueno', 5000); esperarPrueba();
+  }catch(err){ anotar('avisos', err.message); toast('No se pudo pedir ahora mismo. ¿Tienes internet?', 'malo', 4000); }
+}
+/* Al abrir: si el iPhone cambió la dirección de avisos o cambió a quién se sigue, se lo dice al PC. */
+async function repasarAvisos(){
+  var a = avisosCfg();
+  if(!hayWeb() || !a.on || !hayAvisos() || Notification.permission !== 'granted' || !navigator.onLine) return;
+  try{
+    var s = await suscribirse();
+    if(a.h !== huellaAvisos(s.endpoint, cantantesSeguidos()) || Date.now() - (a.t || 0) > 7 * 864e5) await subirAvisos(s);
+  }catch(err){ anotar('avisos', err.message); }
+}
+var tSeguidos = null;
+function cambioDeSeguidos(){ clearTimeout(tSeguidos); tSeguidos = setTimeout(repasarAvisos, 1500); if(vistaActual === 'ajustes') pintarAjustes(); }
+/* Lo que dice el PC: última revisión y si salió la prueba. */
+async function avisosDelPC(){
+  var el = $('av-pc'); if(!el) return null;
+  try{
+    var r = await conPlazo(fetch(INFORME_NUBE + 'musica-avisos-pc?key=' + INFORME_KEY + '&mask.fieldPaths=' + yo), 8000), f = {};
+    if(r.ok){ var d = await r.json(); f = (((d.fields || {})[yo] || {}).mapValue || {}).fields || {}; }
+    else if(r.status !== 404) throw new Error('HTTP ' + r.status);
+    var n = function(k){ return f[k] ? +f[k].integerValue || 0 : 0; }, a = avisosCfg(), txt;
+    var rev = n('revision') * 1000, cuando = rev ? new Date(rev).toLocaleString('es', {weekday:'long', hour:'2-digit', minute:'2-digit'}) : '';
+    if(a.prueba && n('prueba') === a.prueba && !n('pruebaOk')) txt = 'El PC intentó mandar la prueba y no salió. Apaga y enciende los avisos.';
+    else if(a.prueba && n('prueba') !== a.prueba && Date.now() - a.prueba > 6e5) txt = 'El PC aún no ha contestado. ¿Está encendido?';
+    else if(a.prueba && n('prueba') !== a.prueba) txt = 'Esperando al PC…';
+    else txt = cuando ? 'Última revisión: ' + cuando : 'El PC ya te tiene apuntado.';
+    if($('av-pc')) $('av-pc').textContent = txt;
+    return a.prueba && n('prueba') === a.prueba;
+  }catch(err){ if($('av-pc')) $('av-pc').textContent = 'No puedo mirar el PC ahora.'; return null; }
+}
+var tPrueba = null;
+function esperarPrueba(){
+  clearInterval(tPrueba); var n = 0;
+  tPrueba = setInterval(async function(){ if(++n > 15 || await avisosDelPC()) clearInterval(tPrueba); }, 20000);
+}
+/* Se tocó una notificación: enseña esa música sin recargar (no corta lo que suena). */
+function abrirDesdeAviso(url){
+  var q; try{ q = new URL(url, location.href).searchParams; }catch(_){ return; }
+  var b = (q.get('buscar') || '').slice(0, 120);
+  if(!b && !q.get('novedades')) return;
+  cerrarHoja(); $('now').classList.remove('on');
+  if(b){ ir('buscar'); ponerPestana('musica'); $('q').value = b; lanzarBusquedaMusica(b); }
+  else{ ir('inicio'); cargarNovedades(true); }
+}
+(function(){
+  if(!hayWeb()) return;
+  setTimeout(repasarAvisos, 9000);
+  setTimeout(async function(){
+    var u = /[?&](buscar|novedades)=/.test(location.search) ? location.href : '';
+    try{
+      var c = await caches.open('mm-aviso'), r = await c.match('./aviso-abrir');
+      if(r){ var d = await r.json(); await c.delete('./aviso-abrir'); if(!u && Date.now() - d.t < 60000) u = d.url; }
+    }catch(_){}
+    if(!u) return;
+    try{ history.replaceState(null, '', location.pathname + '?p=' + window.__QUIEN); }catch(_){}        // que al recargar no vuelva a salir
+    abrirDesdeAviso(u);
+  }, 1800);
+  document.addEventListener('click', function(ev){
+    var t = ev.target, el; if(!t.closest) return;
+    if(t.closest('#av-on')) activarAvisos();
+    else if(t.closest('#av-off')) quitarAvisos();
+    else if(t.closest('#av-prueba')) probarAvisos();
+    else if((el = t.closest('[data-av-no]'))){
+      var n = el.dataset.avNo, ex = [];
+      try{
+        ex = JSON.parse(localStorage.getItem('mm_sigue_' + yo) || '[]') || [];
+        localStorage.setItem('mm_sigue_' + yo, JSON.stringify(ex.filter(function(x){ return normTxt(x) !== normTxt(n); })));
+        var f = noSeguidos(); if(f.indexOf(normTxt(n)) < 0) f.push(normTxt(n)); localStorage.setItem('mm_nosigue_' + yo, JSON.stringify(f.slice(-60)));
+      }catch(_){}
+      toast('Ya no sigues a ' + esc(n) + '.', null, 2200); cambioDeSeguidos();
+    }
+  });
+})();
 /* fin pestaña «Descargar» */
 
 arrancar();

@@ -22,6 +22,15 @@
 - Informes del 11/10 de los dos móviles con la 2.5: sin fallos nuevos. La 2.6
   solo apunta `orden de iOS: ▶/pausa/parar` en la línea de tiempo.
 
+- **v2.34 (20/12/2026) — avisos de canciones nuevas (notificaciones de verdad).** Solo emmanuel y elibel; tarjeta «Avisos de
+  canciones nuevas» en Ajustes (`tarjetaAvisos`, `activarAvisos`, `subirAvisos`, `repasarAvisos`). Los manda el PC de casa:
+  `..\MiCasa\musica.py`, un hilo de `casa.py`, con el `push.py` y la clave VAPID de Mi Casa (`VAPID_PUB` es la misma).
+  Nube: `appdata/musica-avisos-<persona>` → `moviles.<id>.cifrado` (llave `INFORME_PUB`; dentro: dirección del aviso y cantantes) y
+  `musica-avisos-pc` (lo escribe el PC: `revision`, `prueba`, `pruebaOk`). Mira Apple cada 8 h de 10:00 a 22:00; lo que ya
+  estaba publicado al empezar a seguir a alguien no avisa. Seguidos = `cantantesSeguidos()` (los de `mm_sigue_`, más los 8 con más
+  canciones, menos `mm_nosigue_`). Al tocar el aviso con la app abierta NO se recarga (`ABRIR` por postMessage): cortaría la música.
+  «Reparar la app» quita el service worker y con él los avisos: `repasarAvisos()` los vuelve a poner al abrir.
+  Probado entero con servicios simulados; FALTA verlo en un iPhone de verdad.
 - **v2.33 (20/12/2026) — ficha de lo descargado y repaso de toda la app.** (1) «Añadir el MP3 descargado» pasa por una
   ficha (`abrirFichas` → `siguienteFicha` → `pintarFicha` → `guardarFicha`, hasta 10 archivos, uno a uno): `limpiarDescarga()`
   quita la basura del nombre, `opcionesFicha()` busca en Apple y, si no encaja nada, también en Deezer; `notaFicha()` compara
@@ -34,7 +43,6 @@
   (`nadaQueRetomar`); el aviso tapaba el ▶ en modo coche; restaurar dos veces duplicaba las listas; a Elibel le salía «Elibel
   tiene las suyas»; «Ocupa en el teléfono» decía 9 MB (iOS no cuenta los MP3): ahora suma los archivos. `sw.js` ya no guarda
   las 6 pantallas de arranque (6 MB por móvil y por versión). Probado en WebKit y Chrome; FALTA en iPhone de verdad.
-  **Notificaciones:** la app no tiene ninguna. Propuesta pendiente de su sí: push desde el PC, como Mi Casa (`push.py`).
 - **v2.32 (20/12/2026) — (1) pestaña «Descargar»** (5.º botón, solo emmanuel y elibel) con `cnvmp3.dev` en un iframe
   con sandbox. La pidió él el 20/12 tras avisarle de que el dominio es nuevo y sin confirmar (el conocido era cnvmp3.com,
   caído desde el 12/12). Cambia lo que ponía en «Decisiones CERRADAS». Para quitarla o cambiar de web: `WEB_DENTRO`.
